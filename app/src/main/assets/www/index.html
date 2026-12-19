@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Farbenfreunde</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #FFF6E5;
+               -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  #flaeche { display: block; touch-action: none; }
+  #fehler { display: none; position: fixed; left: 4%; top: 6%; width: 88%; max-height: 80%; overflow: auto; padding: 2%;
+            background: #fff; border: 3px solid #E53935; border-radius: 16px; font: 14px monospace; color: #2B2540; white-space: pre-wrap; z-index: 10; }
+</style>
+</head>
+<body>
+<canvas id="flaeche"></canvas>
+<div id="fehler"></div>
+<script>
+  // Geht etwas schief, steht es auf dem Bildschirm – ein Foto davon reicht zum Beheben.
+  function zeigeFehler(text) {
+    var f = document.getElementById('fehler');
+    f.style.display = 'block';
+    f.textContent = 'Farbenfreunde: Hier ist etwas schiefgegangen.\nBitte ein Foto von diesem Text machen.\n\n' + text + '\n\n(Antippen schließt diese Meldung.)';
+    f.onclick = function () { f.style.display = 'none'; };
+  }
+  window.onerror = function (meldung, quelle, zeile, spalte, fehler) {
+    zeigeFehler(meldung + '\n' + (fehler && fehler.stack ? fehler.stack : quelle + ':' + zeile));
+  };
+  window.addEventListener('unhandledrejection', function (e) { zeigeFehler('' + e.reason); });
+</script>
+<script src="farbenfreunde.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="papier">#FFF6E5</color>
+    <color name="icon_grund">#6C4DF2</color>
+
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/papier</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">@color/papier</item>
+        <item name="android:navigationBarColor">@color/papier</item>
+    </style>
+</resources>

@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Die Build-Nummer kommt von GitHub Actions; lokal ist sie 1.
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+// Aus diesem Repository holt sich die App ihre Updates (GitHub setzt den Namen beim Bauen selbst).
+def updateRepo = System.getenv('GITHUB_REPOSITORY') ?: 'memo1907fener/farbenfreunde'
+
+android {
+    namespace 'de.farbenfreunde.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'de.farbenfreunde.app'
+        minSdk 26
+        targetSdk 34
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+        buildConfigField 'String', 'UPDATE_REPO', "\"${updateRepo}\""
+    }
+
+    signingConfigs {
+        // Fester Test-Schluessel, damit sich jede neue APK ueber die alte installieren laesst.
+        shared {
+            storeFile rootProject.file('keystore/test.keystore')
+            storePassword 'farbenfreunde'
+            keyAlias 'test'
+            keyPassword 'farbenfreunde'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.shared
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.shared
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
