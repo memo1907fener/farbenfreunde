@@ -120,6 +120,14 @@ class MalApp(val host: Gastgeber) {
     private var updateNeu: String? = null
     private var updateLaeuft = false
     private var loeschenBestaetigen = false
+    // Drucken
+    private var druckBild: BufferedImage? = null
+    private var bon: Bon? = null
+    private var bonAnsicht: BufferedImage? = null
+    private var druckGross = true
+    private var druckStand = ""
+    private var druckFehler = false
+    private var druckLaeuft = false
     private var seite = 0
     private val daumen = HashMap<String, BufferedImage>()
     private val weltDaumen = arrayOfNulls<BufferedImage>(WELTEN.size)
@@ -140,7 +148,8 @@ class MalApp(val host: Gastgeber) {
     private fun kleksTick() {
         // nur die Ecke mit Kleks neu zeichnen, solange er spricht
         val f = faktor()
-        host.neuZeichnen((ox() + 1440 * f).toInt(), (oy() + 810 * f).toInt(), (160 * f).toInt(), (140 * f).toInt())
+        if (breit && modus == 0) host.neuZeichnen((ox() + bx0 * f).toInt(), (oy() + 12 * f).toInt(), (124 * f).toInt(), ((STREIFEN + 4) * f).toInt())
+        else host.neuZeichnen((ox() + 1440 * f).toInt(), (oy() + 810 * f).toInt(), (160 * f).toInt(), (140 * f).toInt())
         if (jetztMs() > kleksBis) kleksTimer.stop()
     }
 
@@ -579,9 +588,36 @@ class MalApp(val host: Gastgeber) {
         }
     }
 
-    private fun drucken() {
-        sag("Drucken", "Frag bitte einen Erwachsenen.")
-        Plattform.drucken(bild.flach())
+    /** Öffnet das Druckfenster mit der Vorschau. */
+    fun drucken() {
+        if (bild.maltGerade) { spruehTimer.stop(); bild.strichEnde() }
+        auswahl = -1
+        if (!druckLaeuft) druckStand = ""
+        druckBild = bild.flach()
+        neueVorschau()
+        overlay = 5
+        sag("Drucken", "Wie groß soll dein Bild werden?")
+    }
+
+    private fun neueVorschau() {
+        val b = druckBild ?: return
+        bon = bonBild(b, druckGross)
+        bonAnsicht = bonVorschau(bon!!)
+    }
+
+    private fun druckeBon() {
+        val daten = bonDaten(bon ?: return)
+        if (druckLaeuft) return
+        druckLaeuft = true; druckFehler = false
+        druckStand = "Verbinde mit dem Drucker …"
+        Plattform.druckeBon(daten) { stand, fehler, fertig ->
+            druckStand = stand; druckFehler = fehler
+            if (fertig) {
+                druckLaeuft = false
+                if (!fehler) { Klang.ding(); sag("Fertig!", "Dein Bild kommt aus dem Drucker.") }
+            }
+            host.neuZeichnen()
+        }
     }
 
     /** Der Knopf in der oberen Leiste schaltet Sprache und Geräusche gemeinsam. */
@@ -932,7 +968,7 @@ class MalApp(val host: Gastgeber) {
     /** Streifen unter dem Blatt: Strichdicke, Spiegel und die Knöpfe, die sonst oben in der Leiste liegen. */
     private fun leisteBreit(g: Graphics2D, x: Double, y: Double, b: Double) = with(g) {
         karte(x, y, b, STREIFEN)
-        val m = b / 1166.0
+        val m = b / (if (Plattform.kannDrucken) 1196.0 else 1166.0)
         val cy = y + STREIFEN / 2
         teil(g, x + 16 * m, cy - 27 * 1.45 * m, 1.45 * m, 31.0, 767.0) { dicken(g) }
         var cx = x + (16 + 261 + 20 + 42) * m
@@ -945,12 +981,13 @@ class MalApp(val host: Gastgeber) {
         cx += 68 * m
         linie(cx, y + 20, cx, y + STREIFEN - 20, c(0xEFE4CF), 3f)
         cx += 62 * m
-        val r = 40 * m; val schritt = 91 * m
+        val r = (if (Plattform.kannDrucken) 38 else 40) * m; val schritt = (if (Plattform.kannDrucken) 84 else 91) * m
         rundKnopf(g, cx, cy, r, 3, "Zurück", WEISS) { zurueck() }; cx += schritt
         rundKnopf(g, cx, cy, r, 4, "Vor", WEISS) { vor() }; cx += schritt
         rundKnopf(g, cx, cy, r, 0, "Neu", WEISS) { neuesBlatt() }; cx += schritt
         rundKnopf(g, cx, cy, r, 2, "Speichern", WEISS) { speichern() }; cx += schritt
         rundKnopf(g, cx, cy, r, 1, "Meine Bilder", WEISS) { oeffneGalerie() }; cx += schritt
+        if (Plattform.kannDrucken) { rundKnopf(g, cx, cy, r, 5, "Drucken", WEISS) { drucken() }; cx += schritt }
         rundKnopf(g, cx, cy, r, 9, "Spiele", c(0xFFD23F)) { betreteSpiele() }; cx += schritt
         val laut = sprechen || geraeusche
         rundKnopf(g, cx, cy, r, if (laut) 6 else 8, "Ton", if (laut) c(0xFFF3B8) else c(0xE4E1EC)) { schalteSprechen() }; cx += schritt
@@ -1080,7 +1117,62 @@ class MalApp(val host: Gastgeber) {
             2 -> maleMischer(g)
             3 -> maleElternFrage(g)
             4 -> maleElternMenue(g)
+            5 -> maleDrucken(g)
         }
+    }
+
+    /** Druckfenster: links der Bon, wie er herauskommt, rechts Größe und Drucker. */
+    private fun maleDrucken(g: Graphics2D) {
+        val (x, y) = rahmen(g, 1100.0, 720.0, "Drucken")
+        val b = bon; val ansicht = bonAnsicht
+        if (b != null && ansicht != null) {
+            val s = 580.0 / (BON_BREITE * BLATT_B / BLATT_H.toDouble())      // für beide Größen derselbe Maßstab
+            val bb = b.breite * s; val bh = b.hoehe * s
+            val px = x + 60; val py = y + 96
+            g.kasten(px - 14, py - 10 + 4, bb + 28, bh + 24, 6, c(0x1B1440, 40))
+            g.kasten(px - 14, py - 10, bb + 28, bh + 24, 6, c(0xFDFCF8), c(0xE6DCC8), 2f)
+            val lage = g.transform
+            g.translate(px, py); g.scale(s, s)
+            g.drawImage(ansicht, 0, 0, null)
+            g.transform = lage
+        }
+        val rx = x + 510
+        schalter(g, rx, y + 100, "Größe", listOf("Klein", "Groß"), if (druckGross) 1 else 0) {
+            druckGross = it == 1
+            neueVorschau()
+        }
+        g.text(if (druckGross) "ungefähr 7 × 11 cm, längs auf der Rolle" else "ungefähr 7 × 4,5 cm, quer auf der Rolle",
+            rx, y + 192, 17, TINTE_HELL, false, LINKS, 520)
+
+        g.text("Bondrucker (80-mm-Rolle)", rx, y + 262, 24, TINTE)
+        val drucker = Plattform.bonDrucker
+        if (drucker.isEmpty()) {
+            g.text("Es ist noch keiner eingestellt.", rx, y + 294, 18, TINTE_HELL, false, LINKS, 520)
+            if (Plattform.kannBon) grosserKnopf(g, rx, y + 318, 520.0, 76.0, "Drucker einstellen (Eltern)", c(0xEDE7FF), 22) { oeffneEltern() }
+        } else {
+            g.text(drucker, rx, y + 294, 18, TINTE_HELL, false, LINKS, 520)
+            if (druckLaeuft) g.text("Bitte warten …", rx, y + 364, 22, TINTE)
+            else grosserKnopf(g, rx, y + 318, 520.0, 76.0, "Bon drucken", c(0xFFD23F), 26) { druckeBon() }
+        }
+        if (druckStand.isNotEmpty()) zeilen(g, druckStand, rx, y + 430, 18, if (druckFehler) c(0xC62828) else c(0x2E7D32), 520)
+
+        g.linie(rx, y + 500, rx + 520, y + 500, c(0xF0E2C8), 3f)
+        g.text("Normaler Drucker", rx, y + 544, 24, TINTE)
+        g.text("In Farbe auf einem ganzen Blatt.", rx, y + 576, 18, TINTE_HELL, false, LINKS, 520)
+        grosserKnopf(g, rx, y + 596, 520.0, 64.0, "Auf Papier drucken (A4)", c(0xDDEBFF), 22) { druckBild?.let { Plattform.drucken(it) } }
+    }
+
+    /** Text, der bei Bedarf auf zwei Zeilen umbricht. */
+    private fun zeilen(g: Graphics2D, text: String, x: Double, y: Double, groesse: Int, farbe: Color, platz: Int) {
+        var erste = ""
+        val worte = text.split(" ")
+        var i = 0
+        while (i < worte.size && (erste.isEmpty() || g.textBreite(erste + " " + worte[i], groesse) <= platz)) {
+            erste = if (erste.isEmpty()) worte[i] else erste + " " + worte[i]
+            i++
+        }
+        g.text(erste, x, y, groesse, farbe, true, LINKS, platz)
+        if (i < worte.size) g.text(worte.drop(i).joinToString(" "), x, y + groesse * 1.4, groesse, farbe, true, LINKS, platz)
     }
 
     /** Kleines Vorschaubild; wird beim ersten Mal im Hintergrund geladen und dann nachgezeichnet. */
@@ -1216,23 +1308,30 @@ class MalApp(val host: Gastgeber) {
         // links: die Schalter
         val lx = x + 50
         schalter(g, lx, y + 100, "Kleks spricht", listOf("An", "Aus"), if (sprechen) 0 else 1) { setzeSprechen(it == 0) }
-        schalter(g, lx, y + 176, "Geräusche", listOf("An", "Aus"), if (geraeusche) 0 else 1) { setzeGeraeusche(it == 0); if (it == 0) Klang.ding() }
-        schalter(g, lx, y + 252, "Sprechtempo", listOf("Langsam", "Normal", "Schnell"), tempo) {
+        schalter(g, lx, y + 168, "Geräusche", listOf("An", "Aus"), if (geraeusche) 0 else 1) { setzeGeraeusche(it == 0); if (it == 0) Klang.ding() }
+        schalter(g, lx, y + 236, "Sprechtempo", listOf("Langsam", "Normal", "Schnell"), tempo) {
             tempo = it; Sprecher.tempo = it
             Speicher.setzeWert("tempo", it.toString())
             sag("So spreche ich jetzt.", "Gefällt dir das Tempo?")
         }
-        schalter(g, lx, y + 328, "Tiere bewegen sich", listOf("An", "Aus"), if (bewegungAn) 0 else 1) {
+        schalter(g, lx, y + 304, "Tiere bewegen sich", listOf("An", "Aus"), if (bewegungAn) 0 else 1) {
             bewegungAn = it == 0
             Speicher.setzeWert("bewegung", if (bewegungAn) "an" else "aus")
         }
-        g.text("Sterne: ${wiese.sterne}", lx, y + 440, 22, TINTE)
-        grosserKnopf(g, lx + 250, y + 404, 270.0, 56.0, if (loeschenBestaetigen) "Wirklich? Noch mal tippen" else "Zurücksetzen", c(0xFFE0DE), 18) {
+        g.text("Sterne: ${wiese.sterne}", lx, y + 412, 22, TINTE)
+        grosserKnopf(g, lx + 250, y + 376, 270.0, 56.0, if (loeschenBestaetigen) "Wirklich? Noch mal tippen" else "Zurücksetzen", c(0xFFE0DE), 18) {
             if (loeschenBestaetigen) { wiese.loescheStand(); loeschenBestaetigen = false } else loeschenBestaetigen = true
         }
-        var ky = y + 490
-        if (Plattform.kannOrdner) { grosserKnopf(g, lx, ky, 520.0, 56.0, "Bilder-Ordner öffnen", c(0xDFF5D8), 18) { Plattform.oeffneOrdner() }; ky += 70 }
-        if (Plattform.kannVollbild) { grosserKnopf(g, lx, ky, 520.0, 56.0, "Vollbild an / aus  (F11)", c(0xDDEBFF), 18) { overlay = 0; vollbild() }; ky += 70 }
+        var ky = y + 448
+        if (Plattform.kannBon) {
+            val name = Plattform.bonDrucker
+            grosserKnopf(g, lx, ky, 520.0, 56.0, if (name.isEmpty()) "Bondrucker einstellen (80 mm)" else "Bondrucker: $name", c(0xEDE7FF), 18) {
+                Plattform.waehleBonDrucker { druckStand = ""; host.neuZeichnen() }
+            }
+            ky += 66
+        }
+        if (Plattform.kannOrdner) { grosserKnopf(g, lx, ky, 520.0, 56.0, "Bilder-Ordner öffnen", c(0xDFF5D8), 18) { Plattform.oeffneOrdner() }; ky += 66 }
+        if (Plattform.kannVollbild) { grosserKnopf(g, lx, ky, 520.0, 56.0, "Vollbild an / aus  (F11)", c(0xDDEBFF), 18) { overlay = 0; vollbild() }; ky += 66 }
         grosserKnopf(g, lx, ky, 520.0, 56.0, "Farbenfreunde beenden", c(0xEDE3D0), 18) { beenden() }
 
         // rechts: Info und Update

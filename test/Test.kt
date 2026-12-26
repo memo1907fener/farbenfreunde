@@ -185,6 +185,8 @@ fun probelauf(args: Array<String>) {
     check(app.overlay == 0 && app.bild.figuren.isEmpty()) { "Bild nicht geladen" }
     check(aehnlich(farbeBei(app, 300.0, 150.0), PALETTE[7].farbe)) { "geladenes Bild stimmt nicht" }
 
+    bonTest(app, aus)
+
     // ---- Farbmischer, Eltern, kleines Fenster ---------------------------------------------
     tipp(app, farbOrt(PALETTE.size)); check(app.overlay == 2)
     tipp(app, 405.0 + 76 + 9 * 58, 220.0 + 126 + 58)

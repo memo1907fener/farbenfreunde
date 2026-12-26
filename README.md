@@ -14,6 +14,16 @@ Spätere Versionen holt sich die App selbst: **Eltern → Einstellungen → Upda
 Liegt eine neue Version vor, zeigt der Eltern-Knopf einen roten Punkt.
 Dafür muss dieses Repository **öffentlich** sein.
 
+## Drucken
+
+Der Knopf **Drucken** (Druckersymbol) zeigt eine Vorschau und druckt auf zwei Wegen:
+
+- **Bondrucker mit 80-mm-Rolle** (Thermodrucker, ESC/POS): klein quer oder groß längs auf der Rolle.
+  Eingestellt wird er unter **Eltern → Einstellungen → Bondrucker einstellen**. Am Handy geht das über Bluetooth
+  (vorher in Android koppeln), USB oder Netzwerk (IP-Adresse, Anschluss 9100); unter Windows über einen
+  eingerichteten Drucker oder die IP-Adresse.
+- **Normaler Drucker**: in Farbe auf A4 über das Druckfenster des Geräts.
+
 ## Wie gebaut wird
 
 Jeder Push auf `main` startet den Ablauf **APK bauen** (`.github/workflows/build.yml`). Er baut die APK,

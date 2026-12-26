@@ -185,9 +185,13 @@ class Graphics2D(private val ctx: dynamic, grund: AffineTransform? = null, grund
     init {
         ctx.save(); gesichert++
         if (grundAusschnitt != null) {
-            ctx.setTransform(t.m00, t.m10, t.m01, t.m11, t.m02, t.m12)
+            // auf ganze Bildpunkte abgerundet, sonst bleiben an den Rändern hauchdünne Kanten stehen
+            val a = grundAusschnitt
+            val l = kotlin.math.floor(a.x * t.m00 + t.m02); val o = kotlin.math.floor(a.y * t.m11 + t.m12)
+            val r = kotlin.math.ceil((a.x + a.width) * t.m00 + t.m02); val u = kotlin.math.ceil((a.y + a.height) * t.m11 + t.m12)
+            ctx.setTransform(1, 0, 0, 1, 0, 0)
             ctx.beginPath()
-            ctx.rect(grundAusschnitt.x, grundAusschnitt.y, grundAusschnitt.width, grundAusschnitt.height)
+            ctx.rect(l, o, r - l, u - o)
             ctx.clip()
         }
         ctx.save(); gesichert++

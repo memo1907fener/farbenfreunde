@@ -74,6 +74,15 @@ var farbenfreunde = function (_) {
   class CharSequence {}
   class Comparable {}
   class Number_0 {}
+  class asIterable$$inlined$Iterable$1 {
+    constructor($this_asIterable) {
+      this.$this_asIterable_1 = $this_asIterable;
+    }
+    iterator_jk1svi_k$() {
+      // Inline function 'kotlin.sequences.asIterable.<anonymous>' call
+      return this.$this_asIterable_1.iterator_jk1svi_k$();
+    }
+  }
   class Char {}
   class Collection {}
   class KtList {}
@@ -2387,6 +2396,12 @@ var farbenfreunde = function (_) {
       Companion_getInstance_7();
       super(start, endInclusive, 1);
     }
+    get_start_iypx6h_k$() {
+      return this.first_1;
+    }
+    get_endInclusive_r07xpi_k$() {
+      return this.last_1;
+    }
     isEmpty_y1axqb_k$() {
       return this.first_1 > this.last_1;
     }
@@ -2432,6 +2447,45 @@ var farbenfreunde = function (_) {
   class Companion_8 {
     fromClosedRange_y6bqsv_k$(rangeStart, rangeEnd, step) {
       return new IntProgression(rangeStart, rangeEnd, step);
+    }
+  }
+  class DelimitedRangesSequence$iterator$1 {
+    constructor(this$0) {
+      this.this$0__1 = this$0;
+      this.nextState_1 = -1;
+      this.currentStartIndex_1 = coerceIn_0(this$0.startIndex_1, 0, charSequenceLength(this$0.input_1));
+      this.nextSearchIndex_1 = this.currentStartIndex_1;
+      this.nextItem_1 = null;
+      this.counter_1 = 0;
+    }
+    next_20eer_k$() {
+      if (this.nextState_1 === -1) {
+        calcNext(this);
+      }
+      if (this.nextState_1 === 0)
+        throw NoSuchElementException.new_kotlin_NoSuchElementException_wy3d4q_k$();
+      var tmp = this.nextItem_1;
+      var result = tmp instanceof IntRange ? tmp : THROW_CCE();
+      this.nextItem_1 = null;
+      this.nextState_1 = -1;
+      return result;
+    }
+    hasNext_bitz1p_k$() {
+      if (this.nextState_1 === -1) {
+        calcNext(this);
+      }
+      return this.nextState_1 === 1;
+    }
+  }
+  class DelimitedRangesSequence {
+    constructor(input, startIndex, limit, getNextMatch) {
+      this.input_1 = input;
+      this.startIndex_1 = startIndex;
+      this.limit_1 = limit;
+      this.getNextMatch_1 = getNextMatch;
+    }
+    iterator_jk1svi_k$() {
+      return new DelimitedRangesSequence$iterator$1(this);
     }
   }
   class UnsafeLazyImpl {
@@ -2588,6 +2642,13 @@ var farbenfreunde = function (_) {
       this.updateNeu_1 = null;
       this.updateLaeuft_1 = false;
       this.loeschenBestaetigen_1 = false;
+      this.druckBild_1 = null;
+      this.bon_1 = null;
+      this.bonAnsicht_1 = null;
+      this.druckGross_1 = true;
+      this.druckStand_1 = '';
+      this.druckFehler_1 = false;
+      this.druckLaeuft_1 = false;
       this.seite_1 = 0;
       this.daumen_1 = HashMap.new_kotlin_collections_HashMap_2a5kxx_k$();
       var tmp = this;
@@ -2686,7 +2747,7 @@ var farbenfreunde = function (_) {
       this.blaseText_1 = text;
       this.blaseFarbe_1 = farbe;
       if (this.sprechen_1) {
-        var t = contains_0('.!?', last_0(titel)) ? titel : titel + '.';
+        var t = contains_0('.!?', last_1(titel)) ? titel : titel + '.';
         Sprecher_instance.sag_ysj83_k$(t + ' ' + text, pause);
       }
       var tmp = this;
@@ -2899,6 +2960,19 @@ var farbenfreunde = function (_) {
         this.sag$default_1sotp3_k$('Vor', 'Weiter vor geht es nicht.');
       }
     }
+    drucken_s21zs_k$() {
+      if (this.bild_1.get_maltGerade_e2smfn_k$()) {
+        this.spruehTimer_1.stop_pnug4y_k$();
+        this.bild_1.strichEnde_xi3z49_k$();
+      }
+      this.auswahl_1 = new Long(-1, -1);
+      if (!this.druckLaeuft_1)
+        this.druckStand_1 = '';
+      this.druckBild_1 = this.bild_1.flach_1m21hc_k$();
+      neueVorschau(this);
+      this.overlay_1 = 5;
+      this.sag$default_1sotp3_k$('Drucken', 'Wie gro\xDF soll dein Bild werden?');
+    }
     sichereBeiPause_6tqxyb_k$() {
       if (this.bild_1.get_maltGerade_e2smfn_k$()) {
         this.spruehTimer_1.stop_pnug4y_k$();
@@ -2973,6 +3047,13 @@ var farbenfreunde = function (_) {
       lage.scale_sr20cm_k$(this.teilMass_1, this.teilMass_1);
       lage.translate_cys4vy_k$(-this.teilQx_1, -this.teilQy_1);
       this.knoepfe_1.add_utx5q5_k$(new Knopf(lage.createTransformedShape_yts5ur_k$(form), aktion));
+    }
+  }
+  class Bon {
+    constructor(breite, hoehe, punkte) {
+      this.breite_1 = breite;
+      this.hoehe_1 = hoehe;
+      this.punkte_1 = punkte;
     }
   }
   class Companion_9 {
@@ -3287,9 +3368,22 @@ var farbenfreunde = function (_) {
       this.ctx_1.save();
       this.gesichert_1 = this.gesichert_1 + 1 | 0;
       if (!(grundAusschnitt == null)) {
-        this.ctx_1.setTransform(this.t_1.m00__1, this.t_1.m10__1, this.t_1.m01__1, this.t_1.m11__1, this.t_1.m02__1, this.t_1.m12__1);
+        var a = grundAusschnitt;
+        // Inline function 'kotlin.math.floor' call
+        var x = a.x_1 * this.t_1.m00__1 + this.t_1.m02__1;
+        var l = Math.floor(x);
+        // Inline function 'kotlin.math.floor' call
+        var x_0 = a.y_1 * this.t_1.m11__1 + this.t_1.m12__1;
+        var o = Math.floor(x_0);
+        // Inline function 'kotlin.math.ceil' call
+        var x_1 = (a.x_1 + a.width_1 | 0) * this.t_1.m00__1 + this.t_1.m02__1;
+        var r = Math.ceil(x_1);
+        // Inline function 'kotlin.math.ceil' call
+        var x_2 = (a.y_1 + a.height_1 | 0) * this.t_1.m11__1 + this.t_1.m12__1;
+        var u = Math.ceil(x_2);
+        this.ctx_1.setTransform(1, 0, 0, 1, 0, 0);
         this.ctx_1.beginPath();
-        this.ctx_1.rect(grundAusschnitt.x_1, grundAusschnitt.y_1, grundAusschnitt.width_1, grundAusschnitt.height_1);
+        this.ctx_1.rect(l, o, r - l, u - o);
         this.ctx_1.clip();
       }
       this.ctx_1.save();
@@ -5249,7 +5343,8 @@ var farbenfreunde = function (_) {
       var tmp3_elvis_lhs = (tmp_6 == null ? true : typeof tmp_6 === 'number') ? tmp_6 : THROW_CCE();
       tmp_2.bildFaktor_1 = coerceIn_1(hoehe * (tmp3_elvis_lhs == null ? 1.0 : tmp3_elvis_lhs) / 960.0, 1.0, 1.5);
       this.finger_1 = true;
-      this.kannDrucken_1 = false;
+      this.kannBon_1 = get_huelle() != null;
+      this.kannDrucken_1 = get_huelle() != null;
       this.kannOrdner_1 = false;
       this.kannVollbild_1 = false;
       var tmp_7 = this;
@@ -5261,12 +5356,53 @@ var farbenfreunde = function (_) {
         tmp_8 = false;
       }
       tmp_7.kannUpdate_1 = tmp_8;
+      this.druckerGewaehlt_1 = null;
+      this.druckStand_1 = null;
       this.updateFertig_1 = null;
       this.updateStand_1 = null;
       get_fenster().farbenUpdate = Plattform$lambda(this);
-      get_fenster().farbenUpdateStand = Plattform$lambda_0(this);
+      get_fenster().farbenDrucker = Plattform$lambda_0(this);
+      get_fenster().farbenDruck = Plattform$lambda_1(this);
+      get_fenster().farbenUpdateStand = Plattform$lambda_2(this);
     }
     drucken_2oiy6q_k$(flach) {
+      if (get_huelle() != null) {
+        var tmp = flach.canvas_1.toDataURL('image/png');
+        get_huelle().printImage(substringAfter((!(tmp == null) ? typeof tmp === 'string' : false) ? tmp : THROW_CCE(), 'base64,'));
+      }
+    }
+    get_bonDrucker_iivr0_k$() {
+      var tmp;
+      if (get_huelle() != null) {
+        var tmp_0 = get_huelle().receiptPrinter();
+        tmp = (!(tmp_0 == null) ? typeof tmp_0 === 'string' : false) ? tmp_0 : THROW_CCE();
+      } else {
+        tmp = '';
+      }
+      return tmp;
+    }
+    waehleBonDrucker_ll0fgp_k$(fertig) {
+      if (get_huelle() == null)
+        return Unit_instance;
+      this.druckerGewaehlt_1 = fertig;
+      get_huelle().chooseReceiptPrinter();
+    }
+    druckeBon_170s0y_k$(daten, stand) {
+      if (get_huelle() == null) {
+        stand('Das geht nur in der App.', true, true);
+        return Unit_instance;
+      }
+      this.druckStand_1 = stand;
+      var roh = StringBuilder.new_kotlin_text_StringBuilder_u46mrb_k$();
+      var inductionVariable = 0;
+      var last = daten.length;
+      while (inductionVariable < last) {
+        var b = daten[inductionVariable];
+        inductionVariable = inductionVariable + 1 | 0;
+        roh.append_58al37_k$(numberToChar(b & 255));
+      }
+      var tmp = get_fenster().btoa(roh.toString());
+      get_huelle().printReceipt((!(tmp == null) ? typeof tmp === 'string' : false) ? tmp : THROW_CCE());
     }
     oeffneOrdner_2f17uf_k$() {
     }
@@ -9387,6 +9523,9 @@ var farbenfreunde = function (_) {
     }
   }
   //endregion
+  function get_indices(_this__u8e3s4) {
+    return new IntRange(0, get_lastIndex(_this__u8e3s4));
+  }
   function sum(_this__u8e3s4) {
     var sum = 0.0;
     var inductionVariable = 0;
@@ -9400,9 +9539,6 @@ var farbenfreunde = function (_) {
   }
   function contains(_this__u8e3s4, element) {
     return indexOf_0(_this__u8e3s4, element) >= 0;
-  }
-  function get_indices(_this__u8e3s4) {
-    return new IntRange(0, get_lastIndex_0(_this__u8e3s4));
   }
   function filterNotNull(_this__u8e3s4) {
     return filterNotNullTo(_this__u8e3s4, ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$());
@@ -9451,6 +9587,9 @@ var farbenfreunde = function (_) {
   function get_lastIndex(_this__u8e3s4) {
     return _this__u8e3s4.length - 1 | 0;
   }
+  function get_lastIndex_0(_this__u8e3s4) {
+    return _this__u8e3s4.length - 1 | 0;
+  }
   function indexOf_0(_this__u8e3s4, element) {
     var inductionVariable = 0;
     var last = _this__u8e3s4.length - 1 | 0;
@@ -9464,9 +9603,6 @@ var farbenfreunde = function (_) {
       }
        while (inductionVariable <= last);
     return -1;
-  }
-  function get_lastIndex_0(_this__u8e3s4) {
-    return _this__u8e3s4.length - 1 | 0;
   }
   function filterNotNullTo(_this__u8e3s4, destination) {
     var inductionVariable = 0;
@@ -9563,6 +9699,59 @@ var farbenfreunde = function (_) {
     }
     buffer.append_jgojdo_k$(postfix);
     return buffer;
+  }
+  function drop(_this__u8e3s4, n) {
+    // Inline function 'kotlin.require' call
+    if (!(n >= 0)) {
+      // Inline function 'kotlin.collections.drop.<anonymous>' call
+      var message = 'Requested element count ' + n + ' is less than zero.';
+      throw IllegalArgumentException.new_kotlin_IllegalArgumentException_sfqr8_k$(toString_1(message));
+    }
+    if (n === 0)
+      return toList(_this__u8e3s4);
+    var list;
+    if (isInterface(_this__u8e3s4, Collection)) {
+      var resultSize = _this__u8e3s4.get_size_woubt6_k$() - n | 0;
+      if (resultSize <= 0)
+        return emptyList();
+      if (resultSize === 1)
+        return listOf(last_0(_this__u8e3s4));
+      list = ArrayList.new_kotlin_collections_ArrayList_tdd6ob_k$(resultSize);
+      if (isInterface(_this__u8e3s4, KtList)) {
+        if (isInterface(_this__u8e3s4, RandomAccess)) {
+          var inductionVariable = n;
+          var last = _this__u8e3s4.get_size_woubt6_k$();
+          if (inductionVariable < last)
+            do {
+              var index = inductionVariable;
+              inductionVariable = inductionVariable + 1 | 0;
+              list.add_utx5q5_k$(_this__u8e3s4.get_c1px32_k$(index));
+            }
+             while (inductionVariable < last);
+        } else {
+          // Inline function 'kotlin.collections.iterator' call
+          var _iterator__ex2g4s = _this__u8e3s4.listIterator_70e65o_k$(n);
+          while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+            var item = _iterator__ex2g4s.next_20eer_k$();
+            list.add_utx5q5_k$(item);
+          }
+        }
+        return list;
+      }
+    } else {
+      list = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
+    }
+    var count = 0;
+    var _iterator__ex2g4s_0 = _this__u8e3s4.iterator_jk1svi_k$();
+    while (_iterator__ex2g4s_0.hasNext_bitz1p_k$()) {
+      var item_0 = _iterator__ex2g4s_0.next_20eer_k$();
+      if (count >= n)
+        list.add_utx5q5_k$(item_0);
+      else {
+        count = count + 1 | 0;
+      }
+    }
+    return optimizeReadOnlyList(list);
   }
   function getOrNull(_this__u8e3s4, index) {
     return (0 <= index ? index < _this__u8e3s4.get_size_woubt6_k$() : false) ? _this__u8e3s4.get_c1px32_k$(index) : null;
@@ -9698,6 +9887,32 @@ var farbenfreunde = function (_) {
       return toMutableList(_this__u8e3s4);
     return toCollection_0(_this__u8e3s4, ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$());
   }
+  function single_0(_this__u8e3s4) {
+    if (isInterface(_this__u8e3s4, KtList))
+      return single_1(_this__u8e3s4);
+    else {
+      var iterator = _this__u8e3s4.iterator_jk1svi_k$();
+      if (!iterator.hasNext_bitz1p_k$())
+        throw NoSuchElementException.new_kotlin_NoSuchElementException_eborbh_k$('Collection is empty.');
+      var single = iterator.next_20eer_k$();
+      if (iterator.hasNext_bitz1p_k$())
+        throw IllegalArgumentException.new_kotlin_IllegalArgumentException_sfqr8_k$('Collection has more than one element.');
+      return single;
+    }
+  }
+  function last_0(_this__u8e3s4) {
+    if (isInterface(_this__u8e3s4, KtList))
+      return last(_this__u8e3s4);
+    else {
+      var iterator = _this__u8e3s4.iterator_jk1svi_k$();
+      if (!iterator.hasNext_bitz1p_k$())
+        throw NoSuchElementException.new_kotlin_NoSuchElementException_eborbh_k$('Collection is empty.');
+      var last_0 = iterator.next_20eer_k$();
+      while (iterator.hasNext_bitz1p_k$())
+        last_0 = iterator.next_20eer_k$();
+      return last_0;
+    }
+  }
   function sortedWith(_this__u8e3s4, comparator) {
     if (isInterface(_this__u8e3s4, Collection)) {
       if (_this__u8e3s4.get_size_woubt6_k$() <= 1)
@@ -9733,6 +9948,19 @@ var farbenfreunde = function (_) {
         throw NoSuchElementException.new_kotlin_NoSuchElementException_eborbh_k$('Collection is empty.');
       return iterator.next_20eer_k$();
     }
+  }
+  function single_1(_this__u8e3s4) {
+    var tmp;
+    switch (_this__u8e3s4.get_size_woubt6_k$()) {
+      case 0:
+        throw NoSuchElementException.new_kotlin_NoSuchElementException_eborbh_k$('List is empty.');
+      case 1:
+        tmp = _this__u8e3s4.get_c1px32_k$(0);
+        break;
+      default:
+        throw IllegalArgumentException.new_kotlin_IllegalArgumentException_sfqr8_k$('List has more than one element.');
+    }
+    return tmp;
   }
   function first_0(_this__u8e3s4) {
     if (_this__u8e3s4.isEmpty_y1axqb_k$())
@@ -9778,13 +10006,17 @@ var farbenfreunde = function (_) {
     checkStepIsPositive(step > 0, step);
     return Companion_instance_8.fromClosedRange_y6bqsv_k$(_this__u8e3s4.first_1, _this__u8e3s4.last_1, _this__u8e3s4.step_1 > 0 ? step : -step | 0);
   }
-  function coerceAtLeast(_this__u8e3s4, minimumValue) {
-    return _this__u8e3s4 < minimumValue ? minimumValue : _this__u8e3s4;
-  }
   function coerceAtMost(_this__u8e3s4, maximumValue) {
     return _this__u8e3s4 > maximumValue ? maximumValue : _this__u8e3s4;
   }
-  function last_0(_this__u8e3s4) {
+  function coerceAtLeast(_this__u8e3s4, minimumValue) {
+    return _this__u8e3s4 < minimumValue ? minimumValue : _this__u8e3s4;
+  }
+  function asIterable(_this__u8e3s4) {
+    // Inline function 'kotlin.collections.Iterable' call
+    return new asIterable$$inlined$Iterable$1(_this__u8e3s4);
+  }
+  function last_1(_this__u8e3s4) {
     // Inline function 'kotlin.text.isEmpty' call
     if (charSequenceLength(_this__u8e3s4) === 0)
       throw NoSuchElementException.new_kotlin_NoSuchElementException_eborbh_k$('Char sequence is empty.');
@@ -11239,7 +11471,7 @@ var farbenfreunde = function (_) {
     } else {
       // Inline function 'kotlin.js.unsafeCast' call
       // Inline function 'kotlin.js.asDynamic' call
-      mergeSort(array, 0, get_lastIndex(array), comparator);
+      mergeSort(array, 0, get_lastIndex_0(array), comparator);
     }
   }
   function sortArray(array) {
@@ -11250,7 +11482,7 @@ var farbenfreunde = function (_) {
     } else {
       // Inline function 'kotlin.js.unsafeCast' call
       // Inline function 'kotlin.js.asDynamic' call
-      mergeSort(array, 0, get_lastIndex(array), naturalOrder());
+      mergeSort(array, 0, get_lastIndex_0(array), naturalOrder());
     }
   }
   function getStableSortingIsSupported() {
@@ -11833,10 +12065,10 @@ var farbenfreunde = function (_) {
     return index >= $this.elementData_1.length ? index - $this.elementData_1.length | 0 : index;
   }
   function incremented($this, index) {
-    return index === get_lastIndex($this.elementData_1) ? 0 : index + 1 | 0;
+    return index === get_lastIndex_0($this.elementData_1) ? 0 : index + 1 | 0;
   }
   function decremented($this, index) {
-    return index === 0 ? get_lastIndex($this.elementData_1) : index - 1 | 0;
+    return index === 0 ? get_lastIndex_0($this.elementData_1) : index - 1 | 0;
   }
   function copyCollectionElements($this, internalIndex, elements) {
     var iterator = elements.iterator_jk1svi_k$();
@@ -12262,6 +12494,29 @@ var farbenfreunde = function (_) {
     ignoreCase = ignoreCase === VOID ? false : ignoreCase;
     return indexOf_1(_this__u8e3s4, char, VOID, ignoreCase) >= 0;
   }
+  function split(_this__u8e3s4, delimiters, ignoreCase, limit) {
+    ignoreCase = ignoreCase === VOID ? false : ignoreCase;
+    limit = limit === VOID ? 0 : limit;
+    if (delimiters.length === 1) {
+      var delimiter = delimiters[0];
+      // Inline function 'kotlin.text.isEmpty' call
+      if (!(charSequenceLength(delimiter) === 0)) {
+        return split_0(_this__u8e3s4, delimiter, ignoreCase, limit);
+      }
+    }
+    // Inline function 'kotlin.collections.map' call
+    var this_0 = asIterable(rangesDelimitedBy(_this__u8e3s4, delimiters, VOID, ignoreCase, limit));
+    // Inline function 'kotlin.collections.mapTo' call
+    var destination = ArrayList.new_kotlin_collections_ArrayList_tdd6ob_k$(collectionSizeOrDefault(this_0, 10));
+    var _iterator__ex2g4s = this_0.iterator_jk1svi_k$();
+    while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+      var item = _iterator__ex2g4s.next_20eer_k$();
+      // Inline function 'kotlin.text.split.<anonymous>' call
+      var tmp$ret$1 = substring(_this__u8e3s4, item);
+      destination.add_utx5q5_k$(tmp$ret$1);
+    }
+    return destination;
+  }
   function substringAfter(_this__u8e3s4, delimiter, missingDelimiterValue) {
     missingDelimiterValue = missingDelimiterValue === VOID ? _this__u8e3s4 : missingDelimiterValue;
     var index = indexOf_2(_this__u8e3s4, delimiter);
@@ -12323,6 +12578,45 @@ var farbenfreunde = function (_) {
       }
     }
     return charSequenceSubSequence(_this__u8e3s4, startIndex, endIndex + 1 | 0);
+  }
+  function split_0(_this__u8e3s4, delimiter, ignoreCase, limit) {
+    requireNonNegativeLimit(limit);
+    var currentOffset = 0;
+    var nextIndex = indexOf_2(_this__u8e3s4, delimiter, currentOffset, ignoreCase);
+    if (nextIndex === -1 || limit === 1) {
+      return listOf(toString_1(_this__u8e3s4));
+    }
+    var isLimited = limit > 0;
+    var result = ArrayList.new_kotlin_collections_ArrayList_tdd6ob_k$(isLimited ? coerceAtMost(limit, 10) : 10);
+    $l$loop: do {
+      var tmp1 = currentOffset;
+      // Inline function 'kotlin.text.substring' call
+      var endIndex = nextIndex;
+      var tmp$ret$0 = toString_1(charSequenceSubSequence(_this__u8e3s4, tmp1, endIndex));
+      result.add_utx5q5_k$(tmp$ret$0);
+      currentOffset = nextIndex + delimiter.length | 0;
+      if (isLimited && result.get_size_woubt6_k$() === (limit - 1 | 0))
+        break $l$loop;
+      nextIndex = indexOf_2(_this__u8e3s4, delimiter, currentOffset, ignoreCase);
+    }
+     while (!(nextIndex === -1));
+    var tmp4 = currentOffset;
+    // Inline function 'kotlin.text.substring' call
+    var endIndex_0 = charSequenceLength(_this__u8e3s4);
+    var tmp$ret$1 = toString_1(charSequenceSubSequence(_this__u8e3s4, tmp4, endIndex_0));
+    result.add_utx5q5_k$(tmp$ret$1);
+    return result;
+  }
+  function substring(_this__u8e3s4, range) {
+    return toString_1(charSequenceSubSequence(_this__u8e3s4, range.get_start_iypx6h_k$(), range.get_endInclusive_r07xpi_k$() + 1 | 0));
+  }
+  function rangesDelimitedBy(_this__u8e3s4, delimiters, startIndex, ignoreCase, limit) {
+    startIndex = startIndex === VOID ? 0 : startIndex;
+    ignoreCase = ignoreCase === VOID ? false : ignoreCase;
+    limit = limit === VOID ? 0 : limit;
+    requireNonNegativeLimit(limit);
+    var delimitersList = asList(delimiters);
+    return new DelimitedRangesSequence(_this__u8e3s4, startIndex, limit, rangesDelimitedBy$lambda(delimitersList, ignoreCase));
   }
   function indexOf_2(_this__u8e3s4, string, startIndex, ignoreCase) {
     startIndex = startIndex === VOID ? 0 : startIndex;
@@ -12389,6 +12683,116 @@ var farbenfreunde = function (_) {
        while (!(index === last));
     return -1;
   }
+  function requireNonNegativeLimit(limit) {
+    var tmp;
+    if (!(limit >= 0)) {
+      // Inline function 'kotlin.text.requireNonNegativeLimit.<anonymous>' call
+      var message = 'Limit must be non-negative, but was ' + limit;
+      throw IllegalArgumentException.new_kotlin_IllegalArgumentException_sfqr8_k$(toString_1(message));
+    }
+    return tmp;
+  }
+  function calcNext($this) {
+    if ($this.nextSearchIndex_1 < 0) {
+      $this.nextState_1 = 0;
+      $this.nextItem_1 = null;
+    } else {
+      var tmp;
+      var tmp_0;
+      if ($this.this$0__1.limit_1 > 0) {
+        $this.counter_1 = $this.counter_1 + 1 | 0;
+        tmp_0 = $this.counter_1 >= $this.this$0__1.limit_1;
+      } else {
+        tmp_0 = false;
+      }
+      if (tmp_0) {
+        tmp = true;
+      } else {
+        tmp = $this.nextSearchIndex_1 > charSequenceLength($this.this$0__1.input_1);
+      }
+      if (tmp) {
+        $this.nextItem_1 = numberRangeToNumber($this.currentStartIndex_1, get_lastIndex_2($this.this$0__1.input_1));
+        $this.nextSearchIndex_1 = -1;
+      } else {
+        var match = $this.this$0__1.getNextMatch_1($this.this$0__1.input_1, $this.nextSearchIndex_1);
+        if (match == null) {
+          $this.nextItem_1 = numberRangeToNumber($this.currentStartIndex_1, get_lastIndex_2($this.this$0__1.input_1));
+          $this.nextSearchIndex_1 = -1;
+        } else {
+          var index = match.component1_7eebsc_k$();
+          var length = match.component2_7eebsb_k$();
+          $this.nextItem_1 = until($this.currentStartIndex_1, index);
+          $this.currentStartIndex_1 = index + length | 0;
+          $this.nextSearchIndex_1 = $this.currentStartIndex_1 + (length === 0 ? 1 : 0) | 0;
+        }
+      }
+      $this.nextState_1 = 1;
+    }
+  }
+  function findAnyOf(_this__u8e3s4, strings, startIndex, ignoreCase, last) {
+    if (!ignoreCase && strings.get_size_woubt6_k$() === 1) {
+      var string = single_0(strings);
+      var index = !last ? indexOf_2(_this__u8e3s4, string, startIndex) : lastIndexOf(_this__u8e3s4, string, startIndex);
+      return index < 0 ? null : to(index, string);
+    }
+    var indices = !last ? numberRangeToNumber(coerceAtLeast(startIndex, 0), charSequenceLength(_this__u8e3s4)) : downTo(coerceAtMost(startIndex, get_lastIndex_2(_this__u8e3s4)), 0);
+    if (typeof _this__u8e3s4 === 'string') {
+      var inductionVariable = indices.first_1;
+      var last_0 = indices.last_1;
+      var step = indices.step_1;
+      if (step > 0 && inductionVariable <= last_0 || (step < 0 && last_0 <= inductionVariable))
+        do {
+          var index_0 = inductionVariable;
+          inductionVariable = inductionVariable + step | 0;
+          var tmp$ret$1;
+          $l$block: {
+            // Inline function 'kotlin.collections.firstOrNull' call
+            var _iterator__ex2g4s = strings.iterator_jk1svi_k$();
+            while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+              var element = _iterator__ex2g4s.next_20eer_k$();
+              // Inline function 'kotlin.text.findAnyOf.<anonymous>' call
+              if (regionMatches(element, 0, _this__u8e3s4, index_0, element.length, ignoreCase)) {
+                tmp$ret$1 = element;
+                break $l$block;
+              }
+            }
+            tmp$ret$1 = null;
+          }
+          var matchingString = tmp$ret$1;
+          if (!(matchingString == null))
+            return to(index_0, matchingString);
+        }
+         while (!(index_0 === last_0));
+    } else {
+      var inductionVariable_0 = indices.first_1;
+      var last_1 = indices.last_1;
+      var step_0 = indices.step_1;
+      if (step_0 > 0 && inductionVariable_0 <= last_1 || (step_0 < 0 && last_1 <= inductionVariable_0))
+        do {
+          var index_1 = inductionVariable_0;
+          inductionVariable_0 = inductionVariable_0 + step_0 | 0;
+          var tmp$ret$3;
+          $l$block_0: {
+            // Inline function 'kotlin.collections.firstOrNull' call
+            var _iterator__ex2g4s_0 = strings.iterator_jk1svi_k$();
+            while (_iterator__ex2g4s_0.hasNext_bitz1p_k$()) {
+              var element_0 = _iterator__ex2g4s_0.next_20eer_k$();
+              // Inline function 'kotlin.text.findAnyOf.<anonymous>' call
+              if (regionMatchesImpl(element_0, 0, _this__u8e3s4, index_1, element_0.length, ignoreCase)) {
+                tmp$ret$3 = element_0;
+                break $l$block_0;
+              }
+            }
+            tmp$ret$3 = null;
+          }
+          var matchingString_0 = tmp$ret$3;
+          if (!(matchingString_0 == null))
+            return to(index_1, matchingString_0);
+        }
+         while (!(index_1 === last_1));
+    }
+    return null;
+  }
   function indexOf_3(_this__u8e3s4, other, startIndex, endIndex, ignoreCase, last) {
     last = last === VOID ? false : last;
     var indices = !last ? numberRangeToNumber(coerceAtLeast(startIndex, 0), coerceAtMost(endIndex, charSequenceLength(_this__u8e3s4))) : downTo(coerceAtMost(startIndex, get_lastIndex_2(_this__u8e3s4)), coerceAtLeast(endIndex, 0));
@@ -12428,6 +12832,25 @@ var farbenfreunde = function (_) {
   function get_lastIndex_2(_this__u8e3s4) {
     return charSequenceLength(_this__u8e3s4) - 1 | 0;
   }
+  function lastIndexOf(_this__u8e3s4, string, startIndex, ignoreCase) {
+    startIndex = startIndex === VOID ? get_lastIndex_2(_this__u8e3s4) : startIndex;
+    ignoreCase = ignoreCase === VOID ? false : ignoreCase;
+    var tmp;
+    var tmp_0;
+    if (ignoreCase) {
+      tmp_0 = true;
+    } else {
+      tmp_0 = !(typeof _this__u8e3s4 === 'string');
+    }
+    if (tmp_0) {
+      tmp = indexOf_3(_this__u8e3s4, string, startIndex, 0, ignoreCase, true);
+    } else {
+      // Inline function 'kotlin.text.nativeLastIndexOf' call
+      // Inline function 'kotlin.js.asDynamic' call
+      tmp = _this__u8e3s4.lastIndexOf(string, startIndex);
+    }
+    return tmp;
+  }
   function regionMatchesImpl(_this__u8e3s4, thisOffset, other, otherOffset, length, ignoreCase) {
     if (otherOffset < 0 || thisOffset < 0 || thisOffset > (charSequenceLength(_this__u8e3s4) - length | 0) || otherOffset > (charSequenceLength(other) - length | 0)) {
       return false;
@@ -12442,6 +12865,20 @@ var farbenfreunde = function (_) {
       }
        while (inductionVariable < length);
     return true;
+  }
+  function rangesDelimitedBy$lambda($delimitersList, $ignoreCase) {
+    return ($this$DelimitedRangesSequence, currentIndex) => {
+      var tmp0_safe_receiver = findAnyOf($this$DelimitedRangesSequence, $delimitersList, currentIndex, $ignoreCase, false);
+      var tmp;
+      if (tmp0_safe_receiver == null) {
+        tmp = null;
+      } else {
+        // Inline function 'kotlin.let' call
+        // Inline function 'kotlin.text.rangesDelimitedBy.<anonymous>.<anonymous>' call
+        tmp = to(tmp0_safe_receiver.first_1, tmp0_safe_receiver.second_1.length);
+      }
+      return tmp;
+    };
   }
   var UNINITIALIZED_VALUE_instance;
   function UNINITIALIZED_VALUE_getInstance() {
@@ -12500,7 +12937,11 @@ var farbenfreunde = function (_) {
   }
   function kleksTick($this) {
     var f = faktor($this);
-    $this.host_1.neuZeichnen_wdfkda_k$(numberToInt(ox($this) + 1440 * f), numberToInt(oy($this) + 810 * f), numberToInt(160 * f), numberToInt(140 * f));
+    if ($this.breit_1 && $this.modus_1 === 0) {
+      $this.host_1.neuZeichnen_wdfkda_k$(numberToInt(ox($this) + $this.bx0__1 * f), numberToInt(oy($this) + 12 * f), numberToInt(124 * f), numberToInt((100.0 + 4) * f));
+    } else {
+      $this.host_1.neuZeichnen_wdfkda_k$(numberToInt(ox($this) + 1440 * f), numberToInt(oy($this) + 810 * f), numberToInt(160 * f), numberToInt(140 * f));
+    }
     if (jetztMs().compareTo_222nlo_k$($this.kleksBis_1) > 0) {
       $this.kleksTimer_1.stop_pnug4y_k$();
     }
@@ -12956,9 +13397,34 @@ var farbenfreunde = function (_) {
     var tmp = Speicher_getInstance();
     tmp.lade_vum060_k$(eintrag, MalApp$ladeBild$lambda($this));
   }
-  function drucken($this) {
-    $this.sag$default_1sotp3_k$('Drucken', 'Frag bitte einen Erwachsenen.');
-    Plattform_getInstance().drucken_2oiy6q_k$($this.bild_1.flach_1m21hc_k$());
+  function neueVorschau($this) {
+    var tmp0_elvis_lhs = $this.druckBild_1;
+    var tmp;
+    if (tmp0_elvis_lhs == null) {
+      return Unit_instance;
+    } else {
+      tmp = tmp0_elvis_lhs;
+    }
+    var b = tmp;
+    $this.bon_1 = bonBild(b, $this.druckGross_1);
+    $this.bonAnsicht_1 = bonVorschau(ensureNotNull($this.bon_1));
+  }
+  function druckeBon($this) {
+    var tmp0_elvis_lhs = $this.bon_1;
+    var tmp;
+    if (tmp0_elvis_lhs == null) {
+      return Unit_instance;
+    } else {
+      tmp = tmp0_elvis_lhs;
+    }
+    var daten = bonDaten(tmp);
+    if ($this.druckLaeuft_1)
+      return Unit_instance;
+    $this.druckLaeuft_1 = true;
+    $this.druckFehler_1 = false;
+    $this.druckStand_1 = 'Verbinde mit dem Drucker \u2026';
+    var tmp_0 = Plattform_getInstance();
+    tmp_0.druckeBon_170s0y_k$(daten, MalApp$druckeBon$lambda($this));
   }
   function schalteSprechen($this) {
     var an = !($this.sprechen_1 || $this.geraeusche_1);
@@ -13039,7 +13505,7 @@ var farbenfreunde = function (_) {
       var tmp_7 = x;
       var tmp_8 = x;
       x = tmp_7 + (leistenKnopf$default($this, g, tmp_8, 4, 'Vor', VOID, MalApp$obereLeiste$lambda_3($this)) + 10);
-      if (false) {
+      if (Plattform_getInstance().kannDrucken_1) {
         var tmp_9 = x;
         var tmp_10 = x;
         x = tmp_9 + (leistenKnopf$default($this, g, tmp_10, 5, 'Drucken', VOID, MalApp$obereLeiste$lambda_4($this)) + 10);
@@ -13483,7 +13949,7 @@ var farbenfreunde = function (_) {
     // Inline function 'kotlin.with' call
     // Inline function 'MalApp.leisteBreit.<anonymous>' call
     karte(g, x, y, b, 100.0);
-    var m = b / 1166.0;
+    var m = b / (Plattform_getInstance().kannDrucken_1 ? 1196.0 : 1166.0);
     var cy = y + 100.0 / 2;
     var tmp2 = x + 16 * m;
     var tmp3 = cy - 27 * 1.45 * m;
@@ -13527,8 +13993,8 @@ var farbenfreunde = function (_) {
     cx = cx + 68 * m;
     linie(g, cx, y + 20, cx, y + 100.0 - 20, c(15721679), 3.0);
     cx = cx + 62 * m;
-    var r = 40 * m;
-    var schritt = 91 * m;
+    var r = (Plattform_getInstance().kannDrucken_1 ? 38 : 40) * m;
+    var schritt = (Plattform_getInstance().kannDrucken_1 ? 84 : 91) * m;
     var tmp_0 = cx;
     var tmp_1 = get_WEISS();
     rundKnopf($this, g, tmp_0, cy, r, 3, 'Zur\xFCck', tmp_1, MalApp$leisteBreit$lambda_0($this));
@@ -13549,19 +14015,25 @@ var farbenfreunde = function (_) {
     var tmp_9 = get_WEISS();
     rundKnopf($this, g, tmp_8, cy, r, 1, 'Meine Bilder', tmp_9, MalApp$leisteBreit$lambda_4($this));
     cx = cx + schritt;
-    var tmp_10 = cx;
-    var tmp_11 = c(16765503);
-    rundKnopf($this, g, tmp_10, cy, r, 9, 'Spiele', tmp_11, MalApp$leisteBreit$lambda_5($this));
+    if (Plattform_getInstance().kannDrucken_1) {
+      var tmp_10 = cx;
+      var tmp_11 = get_WEISS();
+      rundKnopf($this, g, tmp_10, cy, r, 5, 'Drucken', tmp_11, MalApp$leisteBreit$lambda_5($this));
+      cx = cx + schritt;
+    }
+    var tmp_12 = cx;
+    var tmp_13 = c(16765503);
+    rundKnopf($this, g, tmp_12, cy, r, 9, 'Spiele', tmp_13, MalApp$leisteBreit$lambda_6($this));
     cx = cx + schritt;
     var laut = $this.sprechen_1 || $this.geraeusche_1;
-    var tmp_12 = cx;
-    var tmp_13 = laut ? 6 : 8;
-    var tmp_14 = laut ? c(16774072) : c(15000044);
-    rundKnopf($this, g, tmp_12, cy, r, tmp_13, 'Ton', tmp_14, MalApp$leisteBreit$lambda_6($this));
+    var tmp_14 = cx;
+    var tmp_15 = laut ? 6 : 8;
+    var tmp_16 = laut ? c(16774072) : c(15000044);
+    rundKnopf($this, g, tmp_14, cy, r, tmp_15, 'Ton', tmp_16, MalApp$leisteBreit$lambda_7($this));
     cx = cx + schritt;
-    var tmp_15 = cx;
-    var tmp_16 = c(15591423);
-    rundKnopf($this, g, tmp_15, cy, r, 7, 'Eltern', tmp_16, MalApp$leisteBreit$lambda_7($this));
+    var tmp_17 = cx;
+    var tmp_18 = c(15591423);
+    rundKnopf($this, g, tmp_17, cy, r, 7, 'Eltern', tmp_18, MalApp$leisteBreit$lambda_8($this));
     if (!($this.updateNeu_1 == null)) {
       kreis(g, cx + r * 0.72, cy - r * 0.72, 10, c(16734815), get_WEISS(), 2.5);
     }
@@ -13830,6 +14302,105 @@ var farbenfreunde = function (_) {
       case 4:
         maleElternMenue($this, g);
         break;
+      case 5:
+        maleDrucken($this, g);
+        break;
+    }
+  }
+  function maleDrucken($this, g) {
+    var _destruct__k2r9zo = rahmen($this, g, 1100.0, 720.0, 'Drucken');
+    var x = _destruct__k2r9zo.component1_7eebsc_k$();
+    var y = _destruct__k2r9zo.component2_7eebsb_k$();
+    var b = $this.bon_1;
+    var ansicht = $this.bonAnsicht_1;
+    if (!(b == null) && !(ansicht == null)) {
+      var s = 580.0 / (642816 / 700);
+      var bb = b.breite_1 * s;
+      var bh = b.hoehe_1 * s;
+      var px = x + 60;
+      var py = y + 96;
+      kasten(g, px - 14, py - 10 + 4, bb + 28, bh + 24, 6, c(1774656, 40));
+      kasten(g, px - 14, py - 10, bb + 28, bh + 24, 6, c(16645368), c(15129800), 2.0);
+      var lage = g.get_transform_px941v_k$();
+      g.translate_cys4vy_k$(px, py);
+      g.scale_sr20cm_k$(s, s);
+      g.drawImage_y4oraa_k$(ansicht, 0, 0, null);
+      g.set_transform_jqh5mt_k$(lage);
+    }
+    var rx = x + 510;
+    var tmp = y + 100;
+    var tmp_0 = listOf_0(['Klein', 'Gro\xDF']);
+    var tmp_1 = $this.druckGross_1 ? 1 : 0;
+    schalter($this, g, rx, tmp, 'Gr\xF6\xDFe', tmp_0, tmp_1, MalApp$maleDrucken$lambda($this));
+    text(g, $this.druckGross_1 ? 'ungef\xE4hr 7 \xD7 11 cm, l\xE4ngs auf der Rolle' : 'ungef\xE4hr 7 \xD7 4,5 cm, quer auf der Rolle', rx, y + 192, 17, get_TINTE_HELL(), false, 0, 520);
+    text(g, 'Bondrucker (80-mm-Rolle)', rx, y + 262, 24, get_TINTE());
+    var drucker = Plattform_getInstance().get_bonDrucker_iivr0_k$();
+    // Inline function 'kotlin.text.isEmpty' call
+    if (charSequenceLength(drucker) === 0) {
+      text(g, 'Es ist noch keiner eingestellt.', rx, y + 294, 18, get_TINTE_HELL(), false, 0, 520);
+      if (Plattform_getInstance().kannBon_1) {
+        var tmp_2 = y + 318;
+        var tmp_3 = c(15591423);
+        grosserKnopf($this, g, rx, tmp_2, 520.0, 76.0, 'Drucker einstellen (Eltern)', tmp_3, 22, MalApp$maleDrucken$lambda_0($this));
+      }
+    } else {
+      text(g, drucker, rx, y + 294, 18, get_TINTE_HELL(), false, 0, 520);
+      if ($this.druckLaeuft_1)
+        text(g, 'Bitte warten \u2026', rx, y + 364, 22, get_TINTE());
+      else {
+        var tmp_4 = y + 318;
+        var tmp_5 = c(16765503);
+        grosserKnopf($this, g, rx, tmp_4, 520.0, 76.0, 'Bon drucken', tmp_5, 26, MalApp$maleDrucken$lambda_1($this));
+      }
+    }
+    // Inline function 'kotlin.text.isNotEmpty' call
+    var this_0 = $this.druckStand_1;
+    if (charSequenceLength(this_0) > 0) {
+      zeilen($this, g, $this.druckStand_1, rx, y + 430, 18, $this.druckFehler_1 ? c(12986408) : c(3046706), 520);
+    }
+    linie(g, rx, y + 500, rx + 520, y + 500, c(15786696), 3.0);
+    text(g, 'Normaler Drucker', rx, y + 544, 24, get_TINTE());
+    text(g, 'In Farbe auf einem ganzen Blatt.', rx, y + 576, 18, get_TINTE_HELL(), false, 0, 520);
+    var tmp_6 = y + 596;
+    var tmp_7 = c(14543871);
+    grosserKnopf($this, g, rx, tmp_6, 520.0, 64.0, 'Auf Papier drucken (A4)', tmp_7, 22, MalApp$maleDrucken$lambda_2($this));
+  }
+  function zeilen($this, g, text_0, x, y, groesse, farbe, platz) {
+    var erste = '';
+    var worte = split(text_0, [' ']);
+    var i = 0;
+    $l$loop: while (true) {
+      var tmp;
+      if (i < worte.get_size_woubt6_k$()) {
+        var tmp_0;
+        // Inline function 'kotlin.text.isEmpty' call
+        var this_0 = erste;
+        if (charSequenceLength(this_0) === 0) {
+          tmp_0 = true;
+        } else {
+          tmp_0 = textBreite(g, erste + ' ' + worte.get_c1px32_k$(i), groesse) <= platz;
+        }
+        tmp = tmp_0;
+      } else {
+        tmp = false;
+      }
+      if (!tmp) {
+        break $l$loop;
+      }
+      var tmp_1;
+      // Inline function 'kotlin.text.isEmpty' call
+      var this_1 = erste;
+      if (charSequenceLength(this_1) === 0) {
+        tmp_1 = worte.get_c1px32_k$(i);
+      } else {
+        tmp_1 = erste + ' ' + worte.get_c1px32_k$(i);
+      }
+      erste = tmp_1;
+      i = i + 1 | 0;
+    }
+    text(g, erste, x, y, groesse, farbe, true, 0, platz);
+    if (i < worte.get_size_woubt6_k$()) {
+      text(g, joinToString_0(drop(worte, i), ' '), x, y + groesse * 1.4, groesse, farbe, true, 0, platz);
     }
   }
   function daumenBild($this, eintrag) {
@@ -14008,40 +14579,55 @@ var farbenfreunde = function (_) {
     var tmp_0 = listOf_0(['An', 'Aus']);
     var tmp_1 = $this.sprechen_1 ? 0 : 1;
     schalter($this, g, lx, tmp, 'Kleks spricht', tmp_0, tmp_1, MalApp$maleElternMenue$lambda($this));
-    var tmp_2 = y + 176;
+    var tmp_2 = y + 168;
     var tmp_3 = listOf_0(['An', 'Aus']);
     var tmp_4 = $this.geraeusche_1 ? 0 : 1;
     schalter($this, g, lx, tmp_2, 'Ger\xE4usche', tmp_3, tmp_4, MalApp$maleElternMenue$lambda_0($this));
-    var tmp_5 = y + 252;
+    var tmp_5 = y + 236;
     var tmp_6 = listOf_0(['Langsam', 'Normal', 'Schnell']);
     var tmp_7 = $this.tempo_1;
     schalter($this, g, lx, tmp_5, 'Sprechtempo', tmp_6, tmp_7, MalApp$maleElternMenue$lambda_1($this));
-    var tmp_8 = y + 328;
+    var tmp_8 = y + 304;
     var tmp_9 = listOf_0(['An', 'Aus']);
     var tmp_10 = $this.bewegungAn_1 ? 0 : 1;
     schalter($this, g, lx, tmp_8, 'Tiere bewegen sich', tmp_9, tmp_10, MalApp$maleElternMenue$lambda_2($this));
-    text(g, 'Sterne: ' + $this.wiese_1.sterne_1, lx, y + 440, 22, get_TINTE());
+    text(g, 'Sterne: ' + $this.wiese_1.sterne_1, lx, y + 412, 22, get_TINTE());
     var tmp_11 = lx + 250;
-    var tmp_12 = y + 404;
+    var tmp_12 = y + 376;
     var tmp_13 = $this.loeschenBestaetigen_1 ? 'Wirklich? Noch mal tippen' : 'Zur\xFCcksetzen';
     var tmp_14 = c(16769246);
     grosserKnopf($this, g, tmp_11, tmp_12, 270.0, 56.0, tmp_13, tmp_14, 18, MalApp$maleElternMenue$lambda_3($this));
-    var ky = y + 490;
-    if (false) {
+    var ky = y + 448;
+    if (Plattform_getInstance().kannBon_1) {
+      var name = Plattform_getInstance().get_bonDrucker_iivr0_k$();
       var tmp_15 = ky;
-      var tmp_16 = c(14677464);
-      grosserKnopf($this, g, lx, tmp_15, 520.0, 56.0, 'Bilder-Ordner \xF6ffnen', tmp_16, 18, MalApp$maleElternMenue$lambda_4);
-      ky = ky + 70;
+      var tmp_16;
+      // Inline function 'kotlin.text.isEmpty' call
+      if (charSequenceLength(name) === 0) {
+        tmp_16 = 'Bondrucker einstellen (80 mm)';
+      } else {
+        tmp_16 = 'Bondrucker: ' + name;
+      }
+      var tmp_17 = tmp_16;
+      var tmp_18 = c(15591423);
+      grosserKnopf($this, g, lx, tmp_15, 520.0, 56.0, tmp_17, tmp_18, 18, MalApp$maleElternMenue$lambda_4($this));
+      ky = ky + 66;
     }
     if (false) {
-      var tmp_17 = ky;
-      var tmp_18 = c(14543871);
-      grosserKnopf($this, g, lx, tmp_17, 520.0, 56.0, 'Vollbild an / aus  (F11)', tmp_18, 18, MalApp$maleElternMenue$lambda_5($this));
-      ky = ky + 70;
+      var tmp_19 = ky;
+      var tmp_20 = c(14677464);
+      grosserKnopf($this, g, lx, tmp_19, 520.0, 56.0, 'Bilder-Ordner \xF6ffnen', tmp_20, 18, MalApp$maleElternMenue$lambda_5);
+      ky = ky + 66;
     }
-    var tmp_19 = ky;
-    var tmp_20 = c(15590352);
-    grosserKnopf($this, g, lx, tmp_19, 520.0, 56.0, 'Farbenfreunde beenden', tmp_20, 18, MalApp$maleElternMenue$lambda_6($this));
+    if (false) {
+      var tmp_21 = ky;
+      var tmp_22 = c(14543871);
+      grosserKnopf($this, g, lx, tmp_21, 520.0, 56.0, 'Vollbild an / aus  (F11)', tmp_22, 18, MalApp$maleElternMenue$lambda_6($this));
+      ky = ky + 66;
+    }
+    var tmp_23 = ky;
+    var tmp_24 = c(15590352);
+    grosserKnopf($this, g, lx, tmp_23, 520.0, 56.0, 'Farbenfreunde beenden', tmp_24, 18, MalApp$maleElternMenue$lambda_7($this));
     var rx = x + 640;
     kasten(g, rx, y + 96, 550.0, 574.0, 26, get_WEISS(), c(15786696), 3.0);
     logo(g, rx + 62, y + 160, 1.5);
@@ -14055,42 +14641,42 @@ var farbenfreunde = function (_) {
     if (!Plattform_getInstance().kannUpdate_1) {
       text(g, 'Neue Versionen gibt es als Paket zum Entpacken.', rx + 36, y + 448, 17, get_TINTE_HELL(), false, 0, 480);
     } else {
-      var tmp_21;
-      var tmp_22;
+      var tmp_25;
+      var tmp_26;
       // Inline function 'kotlin.text.isEmpty' call
       var this_0 = $this.updateStand_1;
       if (charSequenceLength(this_0) === 0) {
-        tmp_22 = !($this.updateNeu_1 == null);
+        tmp_26 = !($this.updateNeu_1 == null);
       } else {
-        tmp_22 = false;
+        tmp_26 = false;
       }
-      if (tmp_22) {
-        tmp_21 = 'Version ' + $this.updateNeu_1 + ' ist da.';
+      if (tmp_26) {
+        tmp_25 = 'Version ' + $this.updateNeu_1 + ' ist da.';
       } else {
-        tmp_21 = $this.updateStand_1;
+        tmp_25 = $this.updateStand_1;
       }
-      var text_0 = tmp_21;
-      var tmp_23;
+      var text_0 = tmp_25;
+      var tmp_27;
       // Inline function 'kotlin.text.isEmpty' call
       if (charSequenceLength(text_0) === 0) {
-        tmp_23 = 'Hier holst du dir die neueste Version.';
+        tmp_27 = 'Hier holst du dir die neueste Version.';
       } else {
-        tmp_23 = text_0;
+        tmp_27 = text_0;
       }
-      text(g, tmp_23, rx + 36, y + 448, 18, !($this.updateNeu_1 == null) ? c(3046706) : get_TINTE_HELL(), !($this.updateNeu_1 == null), 0, 480);
+      text(g, tmp_27, rx + 36, y + 448, 18, !($this.updateNeu_1 == null) ? c(3046706) : get_TINTE_HELL(), !($this.updateNeu_1 == null), 0, 480);
       if ($this.updateLaeuft_1)
         text(g, 'Bitte warten \u2026', rx + 36, y + 520, 20, get_TINTE());
       else if (!($this.updateNeu_1 == null)) {
-        var tmp_24 = rx + 36;
-        var tmp_25 = y + 480;
-        var tmp_26 = 'Version ' + $this.updateNeu_1 + ' installieren';
-        var tmp_27 = c(12185800);
-        grosserKnopf($this, g, tmp_24, tmp_25, 478.0, 72.0, tmp_26, tmp_27, 22, MalApp$maleElternMenue$lambda_7($this));
-      } else {
         var tmp_28 = rx + 36;
         var tmp_29 = y + 480;
-        var tmp_30 = c(16765503);
-        grosserKnopf($this, g, tmp_28, tmp_29, 478.0, 72.0, 'Nach Update suchen', tmp_30, 22, MalApp$maleElternMenue$lambda_8($this));
+        var tmp_30 = 'Version ' + $this.updateNeu_1 + ' installieren';
+        var tmp_31 = c(12185800);
+        grosserKnopf($this, g, tmp_28, tmp_29, 478.0, 72.0, tmp_30, tmp_31, 22, MalApp$maleElternMenue$lambda_8($this));
+      } else {
+        var tmp_32 = rx + 36;
+        var tmp_33 = y + 480;
+        var tmp_34 = c(16765503);
+        grosserKnopf($this, g, tmp_32, tmp_33, 478.0, 72.0, 'Nach Update suchen', tmp_34, 22, MalApp$maleElternMenue$lambda_9($this));
       }
       text(g, 'Android fragt vor dem Installieren noch einmal nach.', rx + 36, y + 590, 15, get_TINTE_HELL(), false, 0, 480);
     }
@@ -14156,6 +14742,25 @@ var farbenfreunde = function (_) {
       return Unit_instance;
     };
   }
+  function MalApp$druckeBon$lambda(this$0) {
+    return (stand, fehler, fertig) => {
+      this$0.druckStand_1 = stand;
+      this$0.druckFehler_1 = fehler;
+      var tmp;
+      if (fertig) {
+        this$0.druckLaeuft_1 = false;
+        var tmp_0;
+        if (!fehler) {
+          Klang_getInstance().ding_oqffam_k$();
+          this$0.sag$default_1sotp3_k$('Fertig!', 'Dein Bild kommt aus dem Drucker.');
+          tmp_0 = Unit_instance;
+        }
+        tmp = tmp_0;
+      }
+      this$0.host_1.neuZeichnen_2f2kta_k$();
+      return Unit_instance;
+    };
+  }
   function MalApp$obereLeiste$lambda(this$0) {
     return () => {
       this$0.neuesBlatt_4obuhx_k$();
@@ -14188,7 +14793,7 @@ var farbenfreunde = function (_) {
   }
   function MalApp$obereLeiste$lambda_4(this$0) {
     return () => {
-      drucken(this$0);
+      this$0.drucken_s21zs_k$();
       return Unit_instance;
     };
   }
@@ -14311,17 +14916,23 @@ var farbenfreunde = function (_) {
   }
   function MalApp$leisteBreit$lambda_5(this$0) {
     return () => {
-      this$0.betreteSpiele_ag4gsp_k$();
+      this$0.drucken_s21zs_k$();
       return Unit_instance;
     };
   }
   function MalApp$leisteBreit$lambda_6(this$0) {
     return () => {
-      schalteSprechen(this$0);
+      this$0.betreteSpiele_ag4gsp_k$();
       return Unit_instance;
     };
   }
   function MalApp$leisteBreit$lambda_7(this$0) {
+    return () => {
+      schalteSprechen(this$0);
+      return Unit_instance;
+    };
+  }
+  function MalApp$leisteBreit$lambda_8(this$0) {
     return () => {
       oeffneEltern(this$0);
       return Unit_instance;
@@ -14370,6 +14981,38 @@ var farbenfreunde = function (_) {
   function MalApp$rahmen$lambda(this$0) {
     return () => {
       this$0.overlay_1 = 0;
+      return Unit_instance;
+    };
+  }
+  function MalApp$maleDrucken$lambda(this$0) {
+    return (it) => {
+      this$0.druckGross_1 = it === 1;
+      neueVorschau(this$0);
+      return Unit_instance;
+    };
+  }
+  function MalApp$maleDrucken$lambda_0(this$0) {
+    return () => {
+      oeffneEltern(this$0);
+      return Unit_instance;
+    };
+  }
+  function MalApp$maleDrucken$lambda_1(this$0) {
+    return () => {
+      druckeBon(this$0);
+      return Unit_instance;
+    };
+  }
+  function MalApp$maleDrucken$lambda_2(this$0) {
+    return () => {
+      var tmp0_safe_receiver = this$0.druckBild_1;
+      if (tmp0_safe_receiver == null)
+        null;
+      else {
+        // Inline function 'kotlin.let' call
+        // Inline function 'MalApp.maleDrucken.<anonymous>.<anonymous>' call
+        Plattform_getInstance().drucken_2oiy6q_k$(tmp0_safe_receiver);
+      }
       return Unit_instance;
     };
   }
@@ -14505,30 +15148,44 @@ var farbenfreunde = function (_) {
       return Unit_instance;
     };
   }
-  function MalApp$maleElternMenue$lambda_4() {
+  function MalApp$maleElternMenue$lambda$lambda(this$0) {
+    return () => {
+      this$0.druckStand_1 = '';
+      this$0.host_1.neuZeichnen_2f2kta_k$();
+      return Unit_instance;
+    };
+  }
+  function MalApp$maleElternMenue$lambda_4(this$0) {
+    return () => {
+      var tmp = Plattform_getInstance();
+      tmp.waehleBonDrucker_ll0fgp_k$(MalApp$maleElternMenue$lambda$lambda(this$0));
+      return Unit_instance;
+    };
+  }
+  function MalApp$maleElternMenue$lambda_5() {
     Plattform_getInstance().oeffneOrdner_2f17uf_k$();
     return Unit_instance;
   }
-  function MalApp$maleElternMenue$lambda_5(this$0) {
+  function MalApp$maleElternMenue$lambda_6(this$0) {
     return () => {
       this$0.overlay_1 = 0;
       this$0.vollbild_w5vs88_k$();
       return Unit_instance;
     };
   }
-  function MalApp$maleElternMenue$lambda_6(this$0) {
+  function MalApp$maleElternMenue$lambda_7(this$0) {
     return () => {
       this$0.beenden_8j4qkx_k$();
       return Unit_instance;
     };
   }
-  function MalApp$maleElternMenue$lambda_7(this$0) {
+  function MalApp$maleElternMenue$lambda_8(this$0) {
     return () => {
       installiereUpdate(this$0);
       return Unit_instance;
     };
   }
-  function MalApp$maleElternMenue$lambda_8(this$0) {
+  function MalApp$maleElternMenue$lambda_9(this$0) {
     return () => {
       sucheUpdate(this$0);
       return Unit_instance;
@@ -15742,6 +16399,198 @@ var farbenfreunde = function (_) {
       }
       return Unit_instance;
     };
+  }
+  function bonBild(b, gross) {
+    var p = pixelLesen(b);
+    var qb = b.width_1;
+    var qh = b.height_1;
+    var w = 576;
+    var h = gross ? roundToInt(w * qb / qh) : roundToInt(w * qh / qb);
+    var tmp = 0;
+    var tmp_0 = new Float32Array(256);
+    while (tmp < 256) {
+      var tmp_1 = tmp;
+      // Inline function 'kotlin.comparisons.maxOf' call
+      var b_0 = tmp_1 - 56 | 0;
+      // Inline function 'kotlin.math.pow' call
+      var this_0 = Math.max(0, b_0) / 199.0;
+      tmp_0[tmp_1] = 255 * Math.pow(this_0, 0.72);
+      tmp = tmp + 1 | 0;
+    }
+    var hell = tmp_0;
+    var grau = new Float32Array(imul(w, h));
+    var inductionVariable = 0;
+    if (inductionVariable < h)
+      do {
+        var y = inductionVariable;
+        inductionVariable = inductionVariable + 1 | 0;
+        var inductionVariable_0 = 0;
+        if (inductionVariable_0 < w)
+          do {
+            var x = inductionVariable_0;
+            inductionVariable_0 = inductionVariable_0 + 1 | 0;
+            var x0;
+            var x1;
+            var y0;
+            var y1;
+            if (gross) {
+              x0 = imul(y, qb) / h | 0;
+              var tmp4 = x0 + 1 | 0;
+              // Inline function 'kotlin.comparisons.maxOf' call
+              var b_1 = imul(y + 1 | 0, qb) / h | 0;
+              x1 = Math.max(tmp4, b_1);
+              y0 = imul((w - 1 | 0) - x | 0, qh) / w | 0;
+              var tmp6 = y0 + 1 | 0;
+              // Inline function 'kotlin.comparisons.maxOf' call
+              var b_2 = imul(w - x | 0, qh) / w | 0;
+              y1 = Math.max(tmp6, b_2);
+            } else {
+              x0 = imul(x, qb) / w | 0;
+              var tmp8 = x0 + 1 | 0;
+              // Inline function 'kotlin.comparisons.maxOf' call
+              var b_3 = imul(x + 1 | 0, qb) / w | 0;
+              x1 = Math.max(tmp8, b_3);
+              y0 = imul(y, qh) / h | 0;
+              var tmp10 = y0 + 1 | 0;
+              // Inline function 'kotlin.comparisons.maxOf' call
+              var b_4 = imul(y + 1 | 0, qh) / h | 0;
+              y1 = Math.max(tmp10, b_4);
+            }
+            var summe = 0;
+            var n = 0;
+            var inductionVariable_1 = y0;
+            if (inductionVariable_1 < y1)
+              do {
+                var sy = inductionVariable_1;
+                inductionVariable_1 = inductionVariable_1 + 1 | 0;
+                var inductionVariable_2 = x0;
+                if (inductionVariable_2 < x1)
+                  do {
+                    var sx = inductionVariable_2;
+                    inductionVariable_2 = inductionVariable_2 + 1 | 0;
+                    var v = p[imul(sy, qb) + sx | 0];
+                    summe = summe + (((imul(v >> 16 & 255, 299) + imul(v >> 8 & 255, 587) | 0) + imul(v & 255, 114) | 0) / 1000 | 0) | 0;
+                    n = n + 1 | 0;
+                  }
+                   while (inductionVariable_2 < x1);
+              }
+               while (inductionVariable_1 < y1);
+            grau[imul(y, w) + x | 0] = hell[summe / n | 0];
+          }
+           while (inductionVariable_0 < w);
+      }
+       while (inductionVariable < h);
+    var punkte = booleanArray(imul(w, h));
+    var inductionVariable_3 = 0;
+    if (inductionVariable_3 < h)
+      do {
+        var y_0 = inductionVariable_3;
+        inductionVariable_3 = inductionVariable_3 + 1 | 0;
+        var r = (y_0 % 2 | 0) === 0 ? 1 : -1;
+        var x_0 = r === 1 ? 0 : w - 1 | 0;
+        while (0 <= x_0 ? x_0 < w : false) {
+          var i = imul(y_0, w) + x_0 | 0;
+          var schwarz = grau[i] < 128.0;
+          punkte[i] = schwarz;
+          var f = grau[i] - (schwarz ? 0.0 : 255.0);
+          var containsArg = x_0 + r | 0;
+          if (0 <= containsArg ? containsArg < w : false) {
+            var _index_0__fvwizt = i + r | 0;
+            grau[_index_0__fvwizt] = grau[_index_0__fvwizt] + f * 7 / 16;
+          }
+          if ((y_0 + 1 | 0) < h) {
+            var containsArg_0 = x_0 - r | 0;
+            if (0 <= containsArg_0 ? containsArg_0 < w : false) {
+              var _index_0__fvwizt_0 = (i + w | 0) - r | 0;
+              grau[_index_0__fvwizt_0] = grau[_index_0__fvwizt_0] + f * 3 / 16;
+            }
+            var _index_0__fvwizt_1 = i + w | 0;
+            grau[_index_0__fvwizt_1] = grau[_index_0__fvwizt_1] + f * 5 / 16;
+            var containsArg_1 = x_0 + r | 0;
+            if (0 <= containsArg_1 ? containsArg_1 < w : false) {
+              var _index_0__fvwizt_2 = (i + w | 0) + r | 0;
+              grau[_index_0__fvwizt_2] = grau[_index_0__fvwizt_2] + f / 16;
+            }
+          }
+          x_0 = x_0 + r | 0;
+        }
+      }
+       while (inductionVariable_3 < h);
+    return new Bon(w, h, punkte);
+  }
+  function bonDaten(bon) {
+    var zeile = (bon.breite_1 + 7 | 0) / 8 | 0;
+    var streifen = 128;
+    var anzahl = ((bon.hoehe_1 + streifen | 0) - 1 | 0) / streifen | 0;
+    var aus = new Int8Array(((2 + imul(anzahl, 8) | 0) + imul(zeile, bon.hoehe_1) | 0) + 7 | 0);
+    var n = {_v: 0};
+    bonDaten$schreib(aus, n, new Int32Array([27, 64]));
+    var y = 0;
+    while (y < bon.hoehe_1) {
+      // Inline function 'kotlin.comparisons.minOf' call
+      var b = bon.hoehe_1 - y | 0;
+      var h = Math.min(streifen, b);
+      bonDaten$schreib(aus, n, new Int32Array([29, 118, 48, 0, zeile & 255, zeile >> 8, h & 255, h >> 8]));
+      var inductionVariable = y;
+      var last = y + h | 0;
+      if (inductionVariable < last)
+        do {
+          var sy = inductionVariable;
+          inductionVariable = inductionVariable + 1 | 0;
+          var inductionVariable_0 = 0;
+          if (inductionVariable_0 < zeile)
+            do {
+              var bx = inductionVariable_0;
+              inductionVariable_0 = inductionVariable_0 + 1 | 0;
+              var v = 0;
+              var inductionVariable_1 = 0;
+              if (inductionVariable_1 < 8)
+                do {
+                  var bit = inductionVariable_1;
+                  inductionVariable_1 = inductionVariable_1 + 1 | 0;
+                  var x = imul(bx, 8) + bit | 0;
+                  if (x < bon.breite_1 && bon.punkte_1[imul(sy, bon.breite_1) + x | 0])
+                    v = v | 128 >> bit;
+                }
+                 while (inductionVariable_1 < 8);
+              var _unary__edvuaz = n._v;
+              n._v = _unary__edvuaz + 1 | 0;
+              aus[_unary__edvuaz] = toByte(v);
+            }
+             while (inductionVariable_0 < zeile);
+        }
+         while (inductionVariable < last);
+      y = y + h | 0;
+    }
+    bonDaten$schreib(aus, n, new Int32Array([27, 100, 4]));
+    bonDaten$schreib(aus, n, new Int32Array([29, 86, 66, 0]));
+    return aus;
+  }
+  function bonVorschau(bon) {
+    var b = new BufferedImage(bon.breite_1, bon.hoehe_1, 1);
+    var p = pixelLesen(b);
+    var inductionVariable = 0;
+    var last = p.length - 1 | 0;
+    if (inductionVariable <= last)
+      do {
+        var i = inductionVariable;
+        inductionVariable = inductionVariable + 1 | 0;
+        p[i] = bon.punkte_1[i] ? -14014416 : -131848;
+      }
+       while (inductionVariable <= last);
+    pixelSchreiben(b, p);
+    return b;
+  }
+  function bonDaten$schreib(aus, n, w) {
+    var inductionVariable = 0;
+    var last = w.length;
+    while (inductionVariable < last) {
+      var v = w[inductionVariable];
+      inductionVariable = inductionVariable + 1 | 0;
+      var _unary__edvuaz = n._v;
+      n._v = _unary__edvuaz + 1 | 0;
+      aus[_unary__edvuaz] = toByte(v);
+    }
   }
   var Companion_instance_9;
   function Companion_getInstance_9() {
@@ -16990,6 +17839,18 @@ var farbenfreunde = function (_) {
     };
   }
   function Plattform$lambda_0(this$0) {
+    return () => {
+      var tmp0_safe_receiver = this$0.druckerGewaehlt_1;
+      return tmp0_safe_receiver == null ? null : tmp0_safe_receiver();
+    };
+  }
+  function Plattform$lambda_1(this$0) {
+    return (text, fehler, fertig) => {
+      var tmp0_safe_receiver = this$0.druckStand_1;
+      return tmp0_safe_receiver == null ? null : tmp0_safe_receiver(text, fehler, fertig);
+    };
+  }
+  function Plattform$lambda_2(this$0) {
     return (text, fertig) => {
       var tmp0_safe_receiver = this$0.updateStand_1;
       return tmp0_safe_receiver == null ? null : tmp0_safe_receiver(text, fertig);
@@ -19314,6 +20175,7 @@ var farbenfreunde = function (_) {
   initMetadataForInterface(CharSequence, 'CharSequence');
   initMetadataForInterface(Comparable, 'Comparable');
   initMetadataForClass(Number_0, 'Number');
+  initMetadataForClass(asIterable$$inlined$Iterable$1);
   initMetadataForClass(Char, 'Char', VOID, VOID, [Comparable]);
   initMetadataForInterface(Collection, 'Collection');
   initMetadataForInterface(KtList, 'List', VOID, VOID, [Collection]);
@@ -19394,12 +20256,15 @@ var farbenfreunde = function (_) {
   initMetadataForClass(IntRange, 'IntRange');
   initMetadataForClass(IntProgressionIterator, 'IntProgressionIterator');
   initMetadataForCompanion(Companion_8);
+  initMetadataForClass(DelimitedRangesSequence$iterator$1);
+  initMetadataForClass(DelimitedRangesSequence, 'DelimitedRangesSequence');
   initMetadataForClass(UnsafeLazyImpl, 'UnsafeLazyImpl');
   initMetadataForObject(UNINITIALIZED_VALUE, 'UNINITIALIZED_VALUE');
   initMetadataForClass(Pair, 'Pair');
   initMetadataForClass(Triple, 'Triple');
   initMetadataForClass(Knopf, 'Knopf');
   initMetadataForClass(MalApp, 'MalApp');
+  initMetadataForClass(Bon, 'Bon');
   initMetadataForCompanion(Companion_9);
   initMetadataForClass(Color, 'Color');
   initMetadataForClass(GradientPaint, 'GradientPaint');

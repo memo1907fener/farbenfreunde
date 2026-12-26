@@ -1,17 +1,27 @@
 package de.farbenfreunde.app;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
+import android.text.InputType;
 import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.EditText;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -23,7 +33,9 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -199,6 +211,116 @@ public class MainActivity extends Activity implements InstallReceiver.Listener {
         js("window.farbenUpdateStand && farbenUpdateStand(" + quote("Die Installation hat nicht geklappt. " + message) + ",true)");
     }
 
+    // ---- Drucken ---------------------------------------------------------------
+
+    private static final int ASK_BLUETOOTH = 7;
+    private WebView printPage;                      // muss bis zum Ende des Druckens festgehalten werden
+
+    /** Normaler Drucker: Bild auf eine Seite setzen und dem Druckfenster von Android uebergeben. */
+    private void printOnPaper(String base64) {
+        printPage = new WebView(this);
+        printPage.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                PrintManager manager = (PrintManager) getSystemService(PRINT_SERVICE);
+                if (manager == null) {
+                    return;
+                }
+                PrintAttributes a = new PrintAttributes.Builder()
+                        .setMediaSize(PrintAttributes.MediaSize.ISO_A4.asLandscape())
+                        .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                        .build();
+                manager.print("Farbenfreunde", view.createPrintDocumentAdapter("Farbenfreunde"), a);
+            }
+        });
+        printPage.loadDataWithBaseURL(null, "<html><body style='margin:0;text-align:center'>"
+                + "<img style='max-width:100%;max-height:96vh' src='data:image/png;base64," + base64 + "'></body></html>",
+                "text/html", "utf-8", null);
+    }
+
+    /** Ab Android 12 muss Bluetooth erst erlaubt werden; ohne Erlaubnis bleiben USB und Netzwerk. */
+    private void choosePrinter() {
+        if (Build.VERSION.SDK_INT >= 31
+                && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, ASK_BLUETOOTH);
+        } else {
+            showPrinterList();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code == ASK_BLUETOOTH) {
+            showPrinterList();
+        }
+    }
+
+    private AlertDialog.Builder dialog(String title) {
+        return new AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert).setTitle(title);
+    }
+
+    private void showPrinterList() {
+        List<ReceiptPrinter.Target> found = ReceiptPrinter.find(this);
+        List<String> names = new ArrayList<>();
+        for (ReceiptPrinter.Target t : found) {
+            names.add(t.label());
+        }
+        names.add("Netzwerk-Drucker (IP-Adresse eingeben) …");
+        names.add("Neues Bluetooth-Gerät koppeln …");
+        names.add("Kein Bondrucker");
+        int n = found.size();
+        dialog("Welcher ist der Bondrucker?")
+                .setItems(names.toArray(new String[0]), (d, which) -> {
+                    if (which < n) {
+                        setPrinter(found.get(which).save());
+                    } else if (which == n) {
+                        askAddress();
+                    } else if (which == n + 1) {
+                        try {
+                            startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
+                        } catch (RuntimeException e) {
+                            // kein Bluetooth-Bildschirm vorhanden
+                        }
+                    } else {
+                        setPrinter("");
+                    }
+                })
+                .setNegativeButton("Abbrechen", null)
+                .show();
+    }
+
+    private void askAddress() {
+        EditText input = new EditText(this);
+        input.setHint("192.168.1.50");
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        ReceiptPrinter.Target old = ReceiptPrinter.Target.load(prefs.getString("bondrucker", ""));
+        if (old != null && old.kind.equals("net")) {
+            input.setText(old.address);
+        }
+        dialog("IP-Adresse des Druckers")
+                .setMessage("Sie steht auf dem Selbsttest-Bon des Druckers. Handy und Drucker müssen im selben WLAN sein.")
+                .setView(input)
+                .setPositiveButton("Übernehmen", (d, w) -> {
+                    String address = input.getText().toString().trim();
+                    if (!address.isEmpty()) {
+                        setPrinter(new ReceiptPrinter.Target("net", address, address).save());
+                    }
+                })
+                .setNegativeButton("Abbrechen", null)
+                .show();
+    }
+
+    private void setPrinter(String saved) {
+        prefs.edit().putString("bondrucker", saved).apply();
+        js("window.farbenDrucker && farbenDrucker()");
+    }
+
+    private void printState(String text, boolean error, boolean done) {
+        js("window.farbenDruck && farbenDruck(" + quote(text) + "," + error + "," + done + ")");
+    }
+
     /** Das sieht die Webseite als "Android". Die Aufrufe kommen nicht im Hauptfaden an. */
     private final class Bridge {
 
@@ -288,6 +410,44 @@ public class MainActivity extends Activity implements InstallReceiver.Listener {
         @JavascriptInterface
         public void setValue(String name, String value) {
             prefs.edit().putString(name, value).apply();
+        }
+
+        /** Name des eingestellten Bondruckers oder "". */
+        @JavascriptInterface
+        public String receiptPrinter() {
+            ReceiptPrinter.Target t = ReceiptPrinter.Target.load(prefs.getString("bondrucker", ""));
+            return t == null ? "" : t.name;
+        }
+
+        /** Zeigt die Liste der Drucker; nach der Auswahl wird farbenDrucker() gerufen. */
+        @JavascriptInterface
+        public void chooseReceiptPrinter() {
+            runOnUiThread(MainActivity.this::choosePrinter);
+        }
+
+        /** Schickt fertige ESC/POS-Befehle an den Bondrucker; Stand an farbenDruck(text, fehler, fertig). */
+        @JavascriptInterface
+        public void printReceipt(String base64) {
+            new Thread(() -> {
+                try {
+                    ReceiptPrinter.Target t = ReceiptPrinter.Target.load(prefs.getString("bondrucker", ""));
+                    if (t == null) {
+                        throw new ReceiptPrinter.Problem("Es ist noch kein Bondrucker eingestellt.");
+                    }
+                    ReceiptPrinter.print(MainActivity.this, t, Base64.decode(base64, Base64.DEFAULT));
+                    printState("An den Drucker geschickt.", false, true);
+                } catch (ReceiptPrinter.Problem e) {
+                    printState(e.getMessage(), true, true);
+                } catch (Exception e) {
+                    printState("Der Drucker antwortet nicht. Ist er an und in der Nähe?", true, true);
+                }
+            }).start();
+        }
+
+        /** Druckt ein PNG ueber das Druckfenster von Android. */
+        @JavascriptInterface
+        public void printImage(String base64) {
+            runOnUiThread(() -> printOnPaper(base64));
         }
 
         @JavascriptInterface

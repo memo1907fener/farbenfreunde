@@ -12,6 +12,10 @@ window.Android = {
   saveImage: (n, d) => { ablage[n] = d; rufe.push('save:' + n + ':' + d.length); return true; },
   loadImage: (n) => ablage[n] || '',
   getValue: (n) => werte[n] || '', setValue: (n, v) => { werte[n] = v; rufe.push('set:' + n + '=' + v); },
+  receiptPrinter: () => werte['drucker'] || '',
+  chooseReceiptPrinter: () => { rufe.push('waehle'); setTimeout(() => { werte['drucker'] = 'POS-80'; farbenDrucker(); }, 40); },
+  printReceipt: (d) => { rufe.push('bon'); window.bon = d; setTimeout(() => farbenDruck('An den Drucker geschickt.', false, true), 40); },
+  printImage: (d) => { rufe.push('papier:' + d.slice(0, 8)); },
   exit: () => { rufe.push('exit'); },
   checkUpdate: () => { rufe.push('check'); setTimeout(() => farbenUpdate(window.neueVersion || null, null), 50); },
   installUpdate: () => { rufe.push('install'); setTimeout(() => farbenUpdateStand('Lade die neue Version … 50 %', false), 30);
@@ -54,6 +58,23 @@ with sync_playwright() as p:
     tipp(knopf); pg.wait_for_timeout(300); pg.evaluate("farbenTest.zeichne()"); pg.screenshot(path="build/huelle_update3.png")
     rufe = pg.evaluate("rufe")
     pruef(rufe.count("check") == 3 and "install" in rufe, f"Update-Ablauf stimmt nicht {[r for r in rufe if not r.startswith('speak')]}")
+    # Bondrucker einstellen und drucken
+    tipp(fenster(180 + 50 + 260, 120 + 448 + 28)); pg.wait_for_timeout(150); pg.evaluate("farbenTest.zeichne()"); pg.screenshot(path="build/huelle_drucker.png")
+    pruef("waehle" in pg.evaluate("rufe"), "Druckerauswahl nicht gerufen")
+    pg.evaluate("farbenTest.oeffne(0)")
+    pg.screenshot(path="build/huelle_leiste.png")
+    tipp(ort("Drucken")); pruef(pg.evaluate("farbenTest.zustand()")["overlay"] == 5, "Druckfenster nicht offen")
+    pg.screenshot(path="build/huelle_drucken.png")
+    tipp(fenster(250 + 510 + 260, 120 + 356)); pg.wait_for_timeout(200); pg.evaluate("farbenTest.zeichne()")
+    import base64
+    d = base64.b64decode(pg.evaluate("window.bon || ''"))
+    hoehe = (len(d) - 73) // 72                      # je nach Bildschirm auf einen Punkt genau 918 oder 919
+    pruef(abs(hoehe - 918) <= 1, f"Bon hat falsche Höhe {hoehe}")
+    pruef(len(d) == 73 + 72 * hoehe and d[:2] == b"\x1b\x40" and d[2:10] == bytes([0x1D, 0x76, 0x30, 0, 72, 0, 128, 0]) and d[-4:] == bytes([0x1D, 0x56, 66, 0]), f"Druckdaten falsch {len(d)} {d[:10]}")
+    schwarz = sum(bin(v).count("1") for v in d) / len(d) / 8
+    pruef(0.002 < schwarz < 0.5, f"Bon leer oder schwarz: {schwarz}")
+    tipp(fenster(250 + 510 + 260, 120 + 628)); pruef("papier:iVBORw0K" in pg.evaluate("rufe"), "Drucken auf Papier nicht gerufen")
+    pg.evaluate("farbenTest.oeffne(4)")
     # Schalter "Kleks spricht: Aus" wird in der Hülle gemerkt
     tipp(fenster(180 + 60 + 438, 120 + 130)); 
     print([r for r in pg.evaluate("rufe") if r.startswith("set:")][:6])

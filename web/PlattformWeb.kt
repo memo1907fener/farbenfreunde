@@ -207,12 +207,38 @@ object Plattform {
     }
 
     const val finger = true
-    const val kannDrucken = false
+    val kannBon: Boolean = huelle != null
+    val kannDrucken: Boolean = huelle != null
     const val kannOrdner = false
     const val kannVollbild = false
     val kannUpdate: Boolean = huelle != null && (huelle.canUpdate() as Boolean)
 
-    fun drucken(flach: BufferedImage) {}
+    /** Normaler Drucker: Android zeigt sein eigenes Druckfenster. */
+    fun drucken(flach: BufferedImage) {
+        if (huelle != null) huelle.printImage((flach.canvas.toDataURL("image/png") as String).substringAfter("base64,"))
+    }
+
+    /** Name des eingestellten Bondruckers, leer = keiner. */
+    val bonDrucker: String get() = if (huelle != null) (huelle.receiptPrinter() as String) else ""
+
+    private var druckerGewaehlt: (() -> Unit)? = null
+    private var druckStand: ((String, Boolean, Boolean) -> Unit)? = null
+
+    fun waehleBonDrucker(fertig: () -> Unit) {
+        if (huelle == null) return
+        druckerGewaehlt = fertig
+        huelle.chooseReceiptPrinter()
+    }
+
+    /** Schickt fertige Druckbefehle an den Bondrucker; [stand] bekommt Text, ob es ein Fehler ist und ob Schluss ist. */
+    fun druckeBon(daten: ByteArray, stand: (text: String, fehler: Boolean, fertig: Boolean) -> Unit) {
+        if (huelle == null) { stand("Das geht nur in der App.", true, true); return }
+        druckStand = stand
+        val roh = StringBuilder()
+        for (b in daten) roh.append((b.toInt() and 255).toChar())
+        huelle.printReceipt(fenster.btoa(roh.toString()) as String)
+    }
+
     fun oeffneOrdner() {}
     fun vollbild() {}
     fun beenden() { if (huelle != null) huelle.exit() }
@@ -221,8 +247,10 @@ object Plattform {
     private var updateStand: ((String, Boolean) -> Unit)? = null
 
     init {
-        // Die Hülle antwortet später über diese beiden Funktionen.
+        // Die Hülle antwortet später über diese Funktionen.
         fenster.farbenUpdate = { neu: String?, fehler: String? -> updateFertig?.invoke(neu, fehler) }
+        fenster.farbenDrucker = { druckerGewaehlt?.invoke() }
+        fenster.farbenDruck = { text: String, fehler: Boolean, fertig: Boolean -> druckStand?.invoke(text, fehler, fertig) }
         fenster.farbenUpdateStand = { text: String, fertig: Boolean -> updateStand?.invoke(text, fertig) }
     }
 
